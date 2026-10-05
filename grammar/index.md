@@ -95,6 +95,7 @@ muncul dalam satu AST karena grammar expression dapat dikomposisikan.
 
 ### Program
 - [Module](module.md) - Module import
+- [Namespace](namespace.md) - NODE_MOD NamespaceDecl (block & file-level)
 - [Annotation](annotation.md) - Type annotation
 - [Memory](memory.md) - Alokasi & free memori (new/del/Contract)
 - [Print](print.md) - Print statement

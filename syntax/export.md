@@ -102,6 +102,55 @@ namespace db {
 }
 ```
 
+## Namespace file-level — `namespace name` (sejak 2026-09-28)
+
+Bentuk tanpa `{ }` di top-level file: **seluruh export surface file**
+dibungkus dalam object bernama namespace itu. Ini bentuk paling ringkas
+untuk membuat package:
+
+```rupa
+// file a.rp
+namespace user
+pub x = 10
+y = 20                  // private — tidak ikut surface
+add(x, y) { return x + y }   // private — tidak ikut surface
+```
+
+```rupa
+// file b.rp
+export * from ./a
+```
+
+```rupa
+// file c.rp
+import user from ./b
+print(user.x)        // 10
+print(user.y)        // ❌ PrivateError: 'y' is private and cannot be accessed from outside
+print(user.add(1,2)) // ❌ PrivateError: 'add' is private and cannot be called from outside
+```
+
+Kombinasi dengan `pub` inilah model default-private: deklarasi biasa
+(`y = 20`, `add(...)`) otomatis tidak terekspos; hanya yang di-mark `pub`
+yang keluar. Tanpa `pub` sama sekali, seluruh binding file mengikuti
+perilaku lama (ikut `export *`).
+
+## Visibility — `pub` (sejak 2026-09-28)
+
+`pub` pada fungsi dan assignment menandai member sebagai publik:
+
+```rupa
+pub add(a, b) { return a + b }
+internal() { return 99 }
+```
+
+- File punya minimal satu `pub` → surface module = member `pub` saja.
+  Member private diterbitkan sebagai `null` + metadata `_private`, dan
+  akses dari luar menghasilkan `PrivateError` (bukan null senyap).
+- File tanpa `pub` → perilaku lama.
+- Policy `-> { name: private }` tetap berlaku di atasnya.
+
+## Aturan
+
 ```rupa
 import db from rupa
 db.driver.has("sqlite")
@@ -166,6 +215,8 @@ print(v.view.resources.id)      // "res"
 | `export name from ./path` | Member `name` bila ada, selain itu whole module |
 | `export name from ./path -> { x: private }` | Namespace `name`, `x` tidak bisa diakses |
 | `namespace c { export x from ./x }` | Membentuk namespace `c` dari export di dalam body |
+| `namespace c` | **File-level** — seluruh export surface file dibungkus namespace `c` |
+| `pub x = 10` / `pub f() {}` | Member publik — file dengan `pub` hanya menerbitkan member `pub` |
 
 ## Error Cases
 
@@ -175,6 +226,7 @@ print(v.view.resources.id)      // "res"
 - **Dotted path melompati pohon**: `import z from ./pkg.z` saat tidak ada `pkg.z` di rantai index menghasilkan `ImportError` — import dotted hanya menavigasi cabang yang benar-benar ada di pohon package.
 - **File leaf diakses langsung dari luar package**: import langsung ke file internal package ditolak — aksesnya harus melalui index package-nya.
 - **Import private item**: Jika mencoba memanggil item yang di-mark `private`, muncul `PrivateError: '<name>' is private and cannot be called from outside`.
+- **Akses member private (mode `pub`)**: membaca atau memanggil member non-pub dari luar menghasilkan `PrivateError` — membaca: `'<name>' is private and cannot be accessed from outside`, memanggil: `'<name>' is private and cannot be called from outside`.
 - **Bentuk warisan**: bare import (`import X`), bare export (`export x`), member chain (`import x.y`), wildcard member (`import x.*`), entry alias (`import x as y`), dan source alias (`from X as m`) bukan bagian dari grammar — baris seperti itu tidak memproduksi import/export dan diabaikan seperti statement tak dikenal.
 
 ## Path Resolution

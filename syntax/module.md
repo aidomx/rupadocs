@@ -4,6 +4,7 @@ Module memungkinkan kode untuk diorganisir dan digunakan kembali dengan mengimpo
 
 - [Import](import.md) — mengimpor kode dari file lain
 - [Export](export.md) — mengekspor kode agar bisa di-import
+- [Namespace](namespace.md) — namespace block & file-level + `pub`
 
 ## Namespace
 
@@ -19,6 +20,24 @@ import db from rupa
 
 db.use(...)
 ```
+
+Bentuk file-level (sejak 2026-09-28) — satu baris di top-level file
+membungkus seluruh export surface file:
+
+```rupa
+// file user.rp
+namespace user
+pub x = 10
+y = 20                    // private
+
+// consumer
+import user from ./user
+print(user.x)             // 10
+print(user.y)             // PrivateError — private
+```
+
+Kombinasikan `namespace <nama>` dengan `pub` untuk model default-private:
+deklarasi biasa tidak terekspos, hanya member `pub` yang keluar.
 
 Pola akses:
 

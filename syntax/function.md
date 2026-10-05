@@ -48,6 +48,48 @@ log(): void {
 Fungsi `void` tidak mengembalikan nilai — `return` dengan nilai di dalamnya
 adalah error. `return` tanpa nilai (bare return) sah pada fungsi apa pun.
 
+## Visibility — `pub` (sejak 2026-09-28)
+
+`pub` menandai deklarasi sebagai **publik**; tanpa `pub` fungsi bersifat
+**private** (default):
+
+```rupa
+pub hello() {
+    return "hi"
+}
+
+secret() {       // private — tidak ikut export otomatis
+    return 1
+}
+```
+
+Aturan visibility pada module:
+
+- File yang punya minimal satu `pub` → hanya member `pub` yang diterbitkan
+  ke consumer. Member private diakses dari luar menghasilkan
+  `PrivateError: '<name>' is private and cannot be accessed from outside`.
+- File tanpa `pub` sama sekali → perilaku lama (semua binding ikut export
+  sesuai bentuk `export` yang ditulis).
+- Policy export (`-> { name: private }`) tetap berlaku seperti biasa —
+  `pub` hanya mengganti kebutuhan menulis `export` manual per member.
+
+```rupa
+// file lib.rp
+pub add(a, b) { return a + b }
+internal() { return 99 }
+```
+
+```rupa
+// file main.rp
+import add, internal from ./lib
+print(add(1, 2))    // 3
+import internal from ./lib
+// ❌ ImportError: 'internal' is private and cannot be imported from './lib'
+```
+
+`pub` juga berlaku untuk assignment (`pub x = 10`) — lihat
+[Assignment](assignment.md) dan [Export](export.md).
+
 ## Kapan digunakan?
 
 Gunakan declaration ketika ingin memberi nama pada logic yang dapat dipanggil kembali. Gunakan parameter annotation ketika parameter memiliki type yang diharapkan.

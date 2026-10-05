@@ -58,6 +58,7 @@ Dokumentasi grammar dan implementasi syntax dapat dilihat di [`docs/grammar/`](.
 - [Main](main.md)
 - [View](view.md)
 - [Module](module.md)
+- [Namespace](namespace.md)
 - [Spec](spec.md)
 - [Annotation](annotation.md)
 - [Print](print.md)

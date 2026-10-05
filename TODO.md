@@ -62,6 +62,16 @@ Fallback, Then, Member Access, Comment — docs masing-masing di
 | Color             | hex literal `#rgb`/`#rrggbb` (NUMBER 24-bit), `U_RED`..., enum member
   `color` → ANSI truecolor via print; `#` non-hex = LexerError (komentar
   kini hanya `//` dan `/* */`)                                      |
+| Statement satu baris | `x = 1; y = 2` / `x = 1, y = 2` — `,`/`;` top-level memisah
+  statement (keyword seperti `for`/`import` tidak dipecah)          |
+| Loop binding      | `for i < 10 {}` tanpa deklarasi → `i` undefined setelah loop;
+  `i = 0` di luar → nilai akhirnya 10                                |
+| pub               | `pub f() {}` / `pub x = 10` — publik; default private; policy
+  export tetap; file tanpa `pub` = perilaku lama                     |
+| Namespace file-level | `namespace user` tanpa `{}` — export surface file dibungkus;
+  akses member private = PrivateError                                |
+| profile flags     | `rupa profile --optimizer [root]` (deteksi duplikasi + saran
+  patch), `--cache` (laporan cache), `--clean` (reset cache)         |
 
 ### 🔨 Dalam Pengembangan
 
@@ -203,11 +213,20 @@ Update 28 September 2026 (sinkron v0.2.2): halaman [Color](syntax/color.md)
 baru (hex literal + U_* binding + enum color), `comment.md` & `syntax.md`
 diperbarui (`#` bukan komentar lagi — komentar `//` dan `/* */`),
 `print.md` sudah memuat pola 3 (printf-style) & pola 4 (stream target).
+Halaman [Namespace](syntax/namespace.md) baru (bentuk block + file-level
+`namespace user` + kombinasi `pub`) di syntax & grammar
+([Namespace (Grammar)](grammar/namespace.md) — NODE_MOD NamespaceDecl, field `bare`, jalur
+runtime); didaftarkan di syntax/index.md & grammar/index.md.
+Update 28 September 2026 (kedua): `function.md` (semantik `pub`, default
+private + PrivateError), `assignment.md` (statement satu baris `;`/`,` +
+`pub`), `loop.md` (binding variabel loop implisit), `export.md` &
+`module.md` (namespace file-level `namespace user` + visibility `pub`),
+`import.md` (catatan PrivateError), `instruction.md` (perintah
+`profile --optimizer/--cache/--clean`).
 
 ### ❌ Belum Dibuat
 
-`docs/modules/syntax/collections.md`,
-`docs/syntax/namespace.md`, `docs/grammar/namespace.md`.
+`docs/modules/syntax/collections.md`.
 
 ---
 

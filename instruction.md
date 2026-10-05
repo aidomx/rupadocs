@@ -45,7 +45,7 @@ Seluruh konfigurasi build — compiler, flags, header, library, output, hingga e
 ### Wajib
 
 - rbot (lihat [getting-started](guide/getting-started) untuk cara install)
-- Compiler C yang kompatibel, umumnya `gcc` atau `clang`
+- Compiler C yang kompatibel, umumnya `cl`, `gcc` atau `clang`
 - Utilitas dasar sistem Linux/POSIX
 
 ### Disarankan untuk development
@@ -110,6 +110,30 @@ Disassembler IR (lihat struktur opcode hasil rewrite):
 ```bash
 ./bin/rupa ir file.rp
 ```
+
+Profiler runtime per stage (cache/load/lexer/parser/rewrite/execute):
+
+```bash
+./bin/rupa profile file.rp
+```
+
+Analisis duplikasi pekerjaan lintas file + saran perbaikan (pindai
+file .rp rekursif dari direktori sekarang atau root yang diberikan):
+
+```bash
+./bin/rupa profile --optimizer [root]
+```
+
+Laporan cache in-process dan pembersihannya:
+
+```bash
+./bin/rupa profile --cache    # daftar cache + hit/miss
+./bin/rupa profile --clean    # reset semua cache in-process
+```
+
+Cache rupa hidup selama proses (pipeline AST+IR, pool canonical,
+FileCache, module cache) — `--cache` paling berguna pada proses
+berumur panjang (REPL, dev server, test multi-grup).
 
 Jika ingin melakukan perubahan pada compiler atau syntax, jalankan test setelah perubahan dibuat.
 

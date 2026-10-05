@@ -29,7 +29,7 @@ rev i > 0 {
 }
 ```
 
-Header panjang — init;condition ( gaya C-style terbatas):
+Header panjang — init;condition (gaya C-style terbatas):
 
 ```rupa
 for i = 0; i < 10 {
@@ -117,6 +117,28 @@ while x < 5 {
     x++
 }
 ```
+
+## Binding variabel loop (sejak 2026-09-28)
+
+Bila variabel loop **belum ada** sebelum loop, ia adalah milik loop —
+dilepas setelah loop selesai:
+
+```rupa
+for i < 10 {}
+print(i)        // ❌ ReferenceError: i is not defined
+```
+
+Bila variabel **sudah dideklarasikan**, ia tetap hidup setelah loop dengan
+nilai akhirnya (`for` = bound, `rev` = nilai pertama yang gagal kondisi):
+
+```rupa
+i = 0
+for i < 10 {}
+print(i)        // 10
+```
+
+Aturan yang sama berlaku untuk `rev`. Body tetap bisa memakai variabel loop
+selama loop berjalan.
 
 Output:
 ```

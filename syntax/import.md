@@ -107,6 +107,9 @@ Catatan:
 - **Binding import tidak bocor** — `import fs, os from rupa` di dalam leaf
   adalah konsumsi internal: `fs`/`os` tidak muncul di object yang dilihat
   consumer. Yang terekspos hanya yang didefinisikan file tersebut.
+- **Member private ditolak** — sejak mode `pub` (2026-09-28), membaca atau
+  memanggil member non-pub dari luar menghasilkan `PrivateError`, bukan
+  `undefined`. Lihat [Export](export.md#visibility--pub).
 
 ```rupa
 // view/resources.rp

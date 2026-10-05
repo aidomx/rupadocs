@@ -21,6 +21,23 @@ result ?= valid -> "Sukses"
 result ?= valid -> primary | fallback | "Unavailable"
 ```
 
+Dua statement dalam satu baris — pemisah `;` atau `,` (sejak 2026-09-28):
+
+```rupa
+x = 1; y = 2
+x = 1, y = 2
+```
+
+Publikasi binding — `pub` (sejak 2026-09-28):
+
+```rupa
+pub x = 10      // public — ikut export surface module
+y = 20          // private — tidak ikut export otomatis
+```
+
+Lihat [Export](export.md) untuk aturan export surface dan
+[Function](function.md) untuk `pub` pada fungsi.
+
 ## Kapan digunakan?
 
 Gunakan `=` untuk memberikan value biasa kepada target. Gunakan `:` setelah nama untuk type annotation. Gunakan `?=` ketika value dibentuk melalui expression conditional atau fallback.
@@ -45,3 +62,15 @@ print(count)
 ```
 
 Output: `42`
+
+```rupa
+x = 1; y = 2
+print(x + y)
+```
+
+Output: `3`
+
+Catatan pemisah baris: `,`/`;` di AKHIR baris adalah terminator kosong,
+bukan pemisah — `x = 1,` sama saja dengan `x = 1`. Statement ber-keyword
+(`for`, `import`, `namespace`, ...) tidak dipecah oleh `,`/`;` karena
+header grammar mereka sendiri mengonsumsi separator tersebut.
