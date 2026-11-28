@@ -135,6 +135,40 @@ print(stdout, 'ok\n');                   // ke stdout (eksplisit)
 
 ---
 
+## println(...) — newline otomatis
+
+`println()` adalah function bawaan (bukan keyword) dengan argumen yang
+sama persis dengan `print`, lalu menambahkan **tepat satu** newline di
+akhir output:
+
+```rupa
+println('hello')                    // hello\n
+println('x =', 1)                  // x = 1\n
+println('%d + %d = %d', 1, 2, 3)   // 1 + 2 = 3\n
+println(stderr, 'gagal')           // gagal\n ke stderr
+println(U_RED, 'warn')             // warn + reset ANSI + \n
+println()                          // hanya newline
+```
+
+| Aspek | Perilaku |
+|-------|----------|
+| Argumen | sama dengan `print`: multi-arg, printf-style, stream target, color |
+| Newline | selalu satu `\n`, juga saat tanpa argumen |
+| Stream | mengikuti stream target (`stderr` di-flush langsung) |
+| Color | reset ANSI ditulis sebelum newline |
+| Return | `null` |
+
+Newline manual tetap dihitung: `println('hi\n')` menghasilkan **dua**
+newline. Untuk format yang sudah berakhir `\n`, pakai `print`.
+
+Nilai kembaliannya `null` sehingga bisa dipakai sebagai expression:
+
+```rupa
+x = println('v')   // mencetak v\n, x == null
+```
+
+---
+
 ## Kapan digunakan?
 
 Gunakan print() untuk menampilkan output ke terminal.
@@ -149,7 +183,7 @@ Gunakan print() untuk menampilkan output ke terminal.
 
 ## Apa hasilnya?
 
-· print() tidak menambahkan newline otomatis. Gunakan \n untuk menambahkan newline secara eksplisit.
+· print() tidak menambahkan newline otomatis. Gunakan \n untuk menambahkan newline secara eksplisit, atau println() untuk newline otomatis.
 · Multiple arguments dicetak berurutan dipisahkan satu spasi.
 · Tipe data ditampilkan sesuai representasinya (string, angka, boolean, array, objek, dll.).
 · Ekspresi dalam `{ }` atau `{{ }}` dievaluasi dan hasilnya dikonversi ke string.
