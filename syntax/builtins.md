@@ -69,6 +69,23 @@ print(toString(true))   // "true"
 print(toString(null))   // "null"
 ```
 
+## println(...)
+
+Seperti `print`, tetapi selalu menambahkan tepat satu newline di akhir.
+Argumen mengikuti semua pola `print`: multi-arg, printf-style, stream
+target, dan color. Return `null`.
+
+```rupa
+println("hello")                    // hello\n
+println("a", 1, true)               // a 1 true\n
+println("%d + %d = %d", 1, 2, 3)    // 1 + 2 = 3\n
+println(stderr, "gagal")            // gagal\n ke stderr
+println()                           // hanya newline
+```
+
+Newline manual tetap dihitung: `println("hi\n")` = dua newline. Detail
+pola format, stream, dan color ada di [print](print.md#println--newline-otomatis).
+
 ## sizeof(TypeName)
 
 Ukuran representasi tipe dalam byte. Argumennya **nama tipe**, bukan value
@@ -127,6 +144,66 @@ blok ber-elemen lebih besar gunakan `mcc` atau `new T(n)`.
 kelipatan ukuran elemen lama, sehingga hasil `mcc`/`new T` tetap bisa
 diindeks `x[i]`. Realloc selalu memindahkan blok — handle lama menjadi
 dangling dan akses berikutnya = `MemoryError`; view handle ditolak.
+
+## snprint — format ke buffer (paritas `snprintf`)
+
+`snprint(dest, size, fmt, ...)` menulis hasil format ke blok GC `dest`.
+Global, tanpa import. Semantik mengikuti `snprintf` C: `size` termasuk
+slot NUL, return = jumlah karakter yang **seharusnya** ditulis (tanpa
+NUL), dan hasil selalu NUL-terminated bila `size > 0`.
+
+```rupa
+buf = mc(64)
+n = snprint(buf, 64, "%s=%d", "x", 5)
+print(n)                 // 3
+print(compare(buf, "x=5")) // 0 — NUL-terminated
+
+// truncation: size 5 -> 4 karakter + NUL, return tetap 5
+n = snprint(buf, 5, "hello")
+print(n)                 // 5
+print(compare(buf, "hell")) // 0
+
+// mode hitung panjang: tidak menulis apa pun
+print(snprint(null, 0, "%d", 42)) // 2
+
+del(buf)
+```
+
+| Aspek | Perilaku |
+|-------|----------|
+| Signature | `snprint(dest, size, fmt, ...)` |
+| `dest` | handle GC (`mc`/`mcc`/`new T`); view handle ditolak |
+| `size` | number ≥ 0, termasuk slot NUL, sama seperti C |
+| Return | jumlah karakter tanpa NUL; bisa > `size - 1` saat terpotong |
+| Terminasi | bila `size > 0`, `dest[min(needed, size-1)] = '\0'` |
+| Truncation | hanya `min(needed, size-1)` byte disalin; sisanya utuh |
+| `%%` | jadi `%` — `snprint(buf, 64, "100%%")` → `"100%"` |
+| `%s` | semua tipe Rupa dirender (`[1, 2]`, `true`, ...), bukan alamat |
+| Arg berlebih | dirender dengan pemisah spasi, sama dengan `print` |
+| Newline | tidak ditambahkan otomatis |
+| Interpolasi | tidak ada pass render-time (beda dengan `print`) |
+
+Catatan interpolasi: parser sudah mengubah **literal** string berisi
+`{ ... }` / `{{ ... }}` menjadi node string-interpolation, jadi ekspresi
+di dalamnya dievaluasi **sebelum** argumen sampai ke `snprint`:
+`snprint(buf, 64, "{x}")` membutuhkan `x` dan menulis nilai `x`, bukan
+teks `{x}`. Yang tidak dilakukan `snprint` adalah pass interpolasi
+render-time milik `print`; string yang berasal dari variabel/konkatenasi
+ditulis apa adanya:
+
+```rupa
+s = "{" + "x" + "}"
+snprint(buf, 64, s)      // menulis "{x}" (3 karakter)
+```
+
+**Guard** — semua validasi terjadi sebelum `dest` disentuh:
+
+| Kasus | Error |
+|-------|-------|
+| `argc < 3`, `dest` bukan ptr GC, `dest` null + `size > 0` | `TypeError` |
+| `size` bukan number / negatif, `fmt` bukan string | `TypeError` |
+| `dest` view handle ke dalam struct | `MemoryError` — pakai blok owner |
+| `size > sizeof(dest)` | `RangeError` — mencegah overflow blok |
 
 ## new/del — alokasi type-driven (GC-tracked)
 
