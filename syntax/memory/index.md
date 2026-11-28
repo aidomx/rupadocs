@@ -47,6 +47,20 @@ print(data.name)            # rudi
 del(grown, data)
 ```
 
+## Menulis teks ke buffer
+
+Gunakan `snprint(dest, size, fmt, ...)` — paritas `snprintf`: hasil selalu
+NUL-terminated bila `size > 0`, return jumlah karakter tanpa NUL, dan
+`size` tidak boleh melebihi ukuran blok (`RangeError`).
+
+```rupa
+buf = mc(64)
+n = snprint(buf, 64, "%s=%d", "x", 5)   # "x=5", n == 3
+compare(buf, "x=5")                       # 0
+
+del(buf)
+```
+
 Referensi lengkap bentuk alokasi (scalar, blok, struct, blok ops,
-`dupl`/`compare`): [`builtins.md`](../builtins.md). Gramatika parser:
+`dupl`/`compare`, `snprint`): [`builtins.md`](../builtins.md). Gramatika parser:
 [`grammar/memory.md`](../../grammar/memory.md).
