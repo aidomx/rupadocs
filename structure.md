@@ -323,7 +323,7 @@ rupa-v22/
 │           ├── math.md, os.md, io.md, json.md
 │           ├── string.md, thread.md, http.md
 │
-├── Buildfile                     # Konfigurasi build untuk rbot
+├── Buildfile                     # Konfigurasi build untuk satria
 │
 ├── examples/                     # Example projects
 │   └── calculator/
@@ -424,4 +424,4 @@ rupa-v22/
 > `lib/compiler/interpreter/value.h`) — `lib/types/` sudah tidak ada.
 > Langkah berikutnya memisahkan ke `lib/compiler/enums/*.h` (enum dari
 > `lib/core/`) dan `lib/compiler/types/*.h` (types dari header fn decl).
-| `Buildfile`     | Konfigurasi build untuk rbot (sources, flags, library, output) |
+| `Buildfile`     | Konfigurasi build untuk satria (sources, flags, library, output) |

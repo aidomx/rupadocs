@@ -56,6 +56,36 @@ Program:
       Number: 2
 ```
 
+## Anonymous function (arrow)
+
+Source:
+
+```rupa
+double = (x) => x * 2
+```
+
+AST:
+
+```text
+Program:
+  Assignment:
+    Target: Identifier: double
+    Value: Function:
+      Name: (tidak ada, name = -1)
+      Parameters:
+        Identifier: x
+      Body:
+        Block:
+          Return:
+            Binary: *
+              Left: Identifier: x
+              Right: Number: 2
+```
+
+Arrow memakai node `Function` yang sama dengan deklarasi, tetapi
+`function.name = -1` (tanpa binding). Body ekspresi dibungkus
+`{ return <ekspresi> }` agar seragam dengan body blok.
+
 ## Function with object return
 
 ```rupa

@@ -46,6 +46,34 @@ Nama binding mengikuti nama member — `import info from ./os` memanggil
 > member (`x.*`), entry alias (`x as y`), source alias (`from X as m`),
 > dan bare import (`import X`) bukan bagian dari grammar.
 
+## Visibility — default private
+
+Isi module hanya bisa di-import bila ia bagian dari surface publik module:
+
+- deklarasi `pub` (`pub hello = "hello"`, `pub add(a, b) { ... }`),
+- atau member yang diekspor eksplisit oleh `export ...` file tersebut.
+
+Deklarasi tanpa `pub` bersifat private: import selective/bare ke nama itu
+menghasilkan `ImportError: '<nama>' is private and cannot be imported`,
+dan akses lewat namespace menghasilkan `PrivateError`. File tanpa `pub`
+dan tanpa `export` tidak mengekspor apa pun.
+
+Pengecualian: file-file di dalam **satu package** (directory yang punya
+`index.rp` di rantai ancestor) boleh saling memakai member private — batas
+publik package adalah index-nya. Import dari luar package tetap hanya
+melihat surface `pub`/export.
+
+```rupa
+// file term.rp
+true_value: boolean = true        // private
+pub hello = "hello"              // publik
+
+// file main.rp
+import hello from ./term
+print(hello)                     // hello
+// import true_value from ./term // ImportError — private
+```
+
 ## Stdlib
 
 ```rupa

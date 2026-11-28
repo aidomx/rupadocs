@@ -3,33 +3,48 @@
 ## Apa yang bisa ditulis?
 
 ```rupa
-p: number      = new Contract()    # satu elemen number
-buf: number    = new Contract(4)   # empat elemen
-list: number[] = new Contract(8)   # blok delapan elemen
-raw = new Contract(3, sizeof(number))  # calloc custom — ukuran elemen eksplisit
+buf = mc(64)                # malloc: 64 byte mentah (tidak di-zero)
+arr = mcc(4, sizeof(number)) # calloc: 4 elemen number, zeroed
+big = remc(arr, 8 * sizeof(number)) # realloc ke 8 elemen (byte)
 ```
 
 ## Kapan digunakan?
 
-`new Contract()` adalah padanan malloc di rupa: mengalokasikan memori dengan
-ukuran otomatis dari tipe di anotasi — tipe disebut sekali, alokasi zeroed,
-tanpa `sizeof` di site pemakaian. Isi handle diakses lewat subscript dan
-member yang sama dengan tipe lain; `del(x)` melepasnya. Bentuk
-`new Contract(count, elemsize)` mengunci ukuran elemen sendiri; realloc
-lewat `new Recontract(src, n)`.
+Tiga builtin alokasi C-style, global tanpa import:
+
+| Builtin              | Padanan  | Semantik                                              |
+| -------------------- | -------- | ----------------------------------------------------- |
+| `mc(n)`              | malloc   | `n` byte, tidak di-zero; elemen 1 byte (indeks per byte) |
+| `mcc(count, size)`   | calloc   | `count` elemen sebesar `size` byte, zeroed            |
+| `remc(ptr, n)`       | realloc  | ubah ukuran handle ke `n` byte; isi terkopi           |
+
+Ukuran selalu dalam **byte**. Untuk blok bertipe, pakai `new T()` (mis.
+`new Number(4)`, `new People()`) yang menghitung `sizeof(T)` otomatis dan
+mencatat tipe elemen. Realloc `remc` mempertahankan metadata elemen bila
+ukuran baru masih kelipatan ukuran elemen lama, jadi hasil `mcc`/`new T`
+tetap bisa diindeks `x[i]`.
+
+`remc` selalu memindahkan blok: handle lama menjadi dangling dan akses
+berikutnya = MemoryError. `del(x)` melepas handle; view ke dalam struct
+tidak boleh di-`remc`/`del` — lepas owner-nya.
 
 ## Apa hasilnya?
 
 ```rupa
-list[0] = 42
-print(list[0])              # 42
+arr = mcc(4, sizeof(number))
+arr[0] = 42
+print(arr[0])               # 42
+print(sizeof(arr))          # 32 (4 x 8 byte)
 
-data: People = new Contract()
+grown = remc(arr, 8 * sizeof(number))
+print(grown[0])             # 42 — isi terkopi
+grown[7] = 99
+
+data: People = new People()
 data.name = dupl("rudi")
 print(data.name)            # rudi
 
-m = new Recontract(list, 16)  # grow — isi terkopi, handle lama dangling
-print(m[0])                  # 42
+del(grown, data)
 ```
 
 Referensi lengkap bentuk alokasi (scalar, blok, struct, blok ops,

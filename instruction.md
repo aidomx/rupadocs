@@ -4,20 +4,20 @@ Dokumen ini menjelaskan cara membangun, menjalankan, memahami proyek, dan berkon
 
 ## 1. Memulai
 
-Clone repository Rupa dan masuk ke root project. Dari sana, jalur utama untuk development adalah `rbot` dengan konfigurasi `Buildfile`.
+Clone repository Rupa dan masuk ke root project. Dari sana, jalur utama untuk development adalah `satria` dengan konfigurasi `Buildfile`.
 
-rbot wajib terpasang sebelum build:
+satria wajib terpasang sebelum build:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/aidomx/rbot/main/install.sh | sh
+curl -fsSL https://raw.githubusercontent.com/aidomx/satria/main/install.sh | sh
 ```
 
-Atau kunjungi reponya untuk build dari source: `https://github.com/aidomx/rbot`
+Atau kunjungi reponya untuk build dari source: `https://github.com/aidomx/satria`
 
 Build dalam mode development:
 
 ```bash
-rbot
+satria
 ```
 
 Binary hasil build berada di:
@@ -44,7 +44,7 @@ Seluruh konfigurasi build — compiler, flags, header, library, output, hingga e
 
 ### Wajib
 
-- rbot (lihat [getting-started](guide/getting-started) untuk cara install)
+- satria (lihat [getting-started](guide/getting-started) untuk cara install)
 - Compiler C yang kompatibel, umumnya `cl`, `gcc` atau `clang`
 - Utilitas dasar sistem Linux/POSIX
 
@@ -69,7 +69,7 @@ Sesuaikan nama paket dengan distribusi atau environment yang digunakan.
 Build development:
 
 ```bash
-rbot
+satria
 ```
 
 Jalankan test:
@@ -353,7 +353,7 @@ Jika ingin menambah atau mengubah syntax:
 3. Periksa `docs/grammar/*.md` untuk dampaknya terhadap grammar dan sistem.
 4. Ubah implementasi yang memang diperlukan.
 5. Tambahkan atau perbarui test.
-6. Jalankan build (`rbot`) dan test (`./bin/rupa test`).
+6. Jalankan build (`satria`) dan test (`./bin/rupa test`).
 7. Perbarui dokumentasi jika syntax resmi berubah.
 
 ### Perubahan internal
@@ -364,7 +364,7 @@ Untuk perubahan lexer, parser, AST, runtime, atau modul internal:
 2. Temukan titik ownership dan tanggung jawab modul.
 3. Ubah bagian yang relevan terlebih dahulu.
 4. Hindari merombak bagian lain tanpa kebutuhan yang jelas.
-5. Build (`rbot`) dan test (`./bin/rupa test`) setelah perubahan.
+5. Build (`satria`) dan test (`./bin/rupa test`) setelah perubahan.
 
 Struktur project yang ada lebih penting daripada memaksakan pola umum dari project lain. Perubahan struktur harus dilakukan karena memang menyelesaikan masalah arsitektur, bukan hanya karena terlihat lebih familiar.
 
@@ -373,7 +373,7 @@ Struktur project yang ada lebih penting daripada memaksakan pola umum dari proje
 Minimal lakukan:
 
 ```bash
-rbot
+satria
 ./bin/rupa test
 ```
 
@@ -399,7 +399,7 @@ Kemudian pastikan:
 | Mengubah token                 | `src/compiler/token/`                   |
 | Mengubah runtime               | `src/runtime/`                          |
 | Mengubah GC                    | `src/runtime/gc/` dan `lib/runtime/gc/` |
-| Mengubah build                 | `Buildfile` (dibangun oleh rbot)        |
+| Mengubah build                 | `Buildfile` (dibangun oleh satria)        |
 | Menambah atau memperbarui test | `tests/`                                |
 
 Jika tidak yakin harus mulai dari mana, mulai dari dokumentasi terlebih dahulu. Pahami apa yang seharusnya dilakukan sistem sebelum mengubah bagaimana sistem melakukannya.

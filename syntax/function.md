@@ -92,6 +92,42 @@ import internal from ./lib
 
 ## Kapan digunakan?
 
+## Anonymous function (arrow)
+
+Fungsi tanpa nama ditulis dengan `=>`. Cocok untuk callback pendek:
+
+```rupa
+double = (x) => x * 2
+print(double(5)) // 10
+
+add = (a, b) => a + b
+print(add(2, 3)) // 5
+```
+
+Body boleh berupa blok bila butuh beberapa statement:
+
+```rupa
+base = 10
+withBase = (x) => {
+    return base + x
+}
+```
+
+Tanpa parameter / satu parameter:
+
+```rupa
+answer = () => 42
+inc = x => x + 1
+```
+
+Parameter boleh beranotasi seperti fungsi biasa (`(x: number) => ...`).
+Arrow dapat langsung dipakai sebagai argumen fungsi atau method:
+
+```rupa
+import collections from rupa
+result = collections.map([1, 2, 3], (x) => x * 2)
+```
+
 Gunakan declaration ketika ingin memberi nama pada logic yang dapat dipanggil kembali. Gunakan parameter annotation ketika parameter memiliki type yang diharapkan.
 
 ## Apa hasilnya?

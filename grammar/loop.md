@@ -74,6 +74,32 @@ Program:
         Identifier: x
 ```
 
+## For-in loop
+
+Source:
+
+```rupa
+for c in chars {
+    print(c.name)
+}
+```
+
+AST:
+
+```text
+Program:
+  Loop: forin (binding c)
+    Condition: Identifier: chars
+    Body: Block
+      Print:
+        Member:
+          Identifier: c
+          Identifier: name
+```
+
+`iterName` menyimpan binding (`c`), sedangkan `condition` menyimpan
+ekspresi iterable.
+
 ## Loop with break/continue
 
 Source:

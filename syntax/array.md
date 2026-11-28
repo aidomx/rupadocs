@@ -33,7 +33,36 @@ matrix: number[][] = [[1, 2], [3, 4]]
 
 ## Method array
 
-Method bawaan array sengaja dibuat minimal — hanya operasi mutasi dasar yang hidup di core. Transformasi seperti `map`, `filter`, `reduce` tetap berupa fungsi di modul `collections`, bukan method, supaya bahasa tidak terasa seperti JS.
+Array punya method mutasi dasar (`push`, `pop`) dan method koleksi yang
+mendelegasikan ke modul `collections`. Receiver otomatis menjadi argumen
+pertama, jadi `arr.map(fn)` setara dengan `collections.map(arr, fn)`.
+Method koleksi tidak mengubah array asli.
+
+| Method              | Setara dengan                     |
+| ------------------- | --------------------------------- |
+| `arr.map(fn)`       | `collections.map(arr, fn)`        |
+| `arr.filter(fn)`    | `collections.filter(arr, fn)`     |
+| `arr.reduce(fn)`    | `collections.reduce(arr, fn)`     |
+| `arr.reduce(fn, x)` | `collections.reduce(arr, fn, x)`  |
+| `arr.find(fn)`      | `collections.find(arr, fn)`       |
+| `arr.some(fn)`      | `collections.some(arr, fn)`       |
+| `arr.every(fn)`     | `collections.every(arr, fn)`      |
+| `arr.sum()`         | `collections.sum(arr)`            |
+| `arr.unique()`      | `collections.unique(arr)`         |
+| `arr.sort()`        | `collections.sort(arr)`           |
+| `arr.chunk(size)`   | `collections.chunk(arr, size)`    |
+
+```rupa
+arr = [1, 2, 3, 4]
+
+print(arr.map(x => x * 2))        // [2, 4, 6, 8]
+print(arr.filter(x => x % 2 == 0)) // [2, 4]
+print(arr.reduce((a, b) => a + b)) // 10
+print(arr.map(x => x >= 2))       // [false, true, true, true]
+
+// Chaining
+print(arr.filter(x => x % 2 == 0).map(x => x * 10)) // [20, 40]
+```
 
 ### push
 

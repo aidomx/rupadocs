@@ -131,8 +131,8 @@ print(user.add(1,2)) // ❌ PrivateError: 'add' is private and cannot be called 
 
 Kombinasi dengan `pub` inilah model default-private: deklarasi biasa
 (`y = 20`, `add(...)`) otomatis tidak terekspos; hanya yang di-mark `pub`
-yang keluar. Tanpa `pub` sama sekali, seluruh binding file mengikuti
-perilaku lama (ikut `export *`).
+yang keluar. File tanpa `pub` sama sekali **tidak mengekspor apa pun** —
+import yang menargetkannya menghasilkan `ImportError`.
 
 ## Visibility — `pub` (sejak 2026-09-28)
 
@@ -143,11 +143,19 @@ pub add(a, b) { return a + b }
 internal() { return 99 }
 ```
 
-- File punya minimal satu `pub` → surface module = member `pub` saja.
-  Member private diterbitkan sebagai `null` + metadata `_private`, dan
-  akses dari luar menghasilkan `PrivateError` (bukan null senyap).
-- File tanpa `pub` → perilaku lama.
+- Surface module = member `pub` saja (default private). Member private
+  diterbitkan sebagai `null` + metadata `_private`, dan akses dari luar
+  menghasilkan `PrivateError` (bukan null senyap).
+- `pub` boleh ditulis langsung (`pub hello = "hello"`) atau di bawah cap
+  `export` (`export pub hello = "hello"`); keduanya identik.
+- File tanpa `pub` dan tanpa `export` → tidak ada yang bisa di-import.
 - Policy `-> { name: private }` tetap berlaku di atasnya.
+- **Dalam satu package** (directory dengan `index.rp`), file-file package
+  tetap bisa saling memakai member private lewat selective import; batas
+  publiknya adalah index/export package itu. Di luar package, member
+  private hanya bisa dilihat bila di-export eksplisit oleh index.
+- `export ... from ./X` adalah cap publikasi: member privat X yang
+  disebutkan tetap diterbitkan dengan nilai aslinya.
 
 ## Aturan
 
@@ -216,11 +224,13 @@ print(v.view.resources.id)      // "res"
 | `export name from ./path -> { x: private }` | Namespace `name`, `x` tidak bisa diakses |
 | `namespace c { export x from ./x }` | Membentuk namespace `c` dari export di dalam body |
 | `namespace c` | **File-level** — seluruh export surface file dibungkus namespace `c` |
-| `pub x = 10` / `pub f() {}` | Member publik — file dengan `pub` hanya menerbitkan member `pub` |
+| `pub x = 10` / `pub f() {}` | Member publik — file hanya menerbitkan member `pub` |
+| `export pub x = 10` | Sama dengan `pub x = 10` (deklarasi di bawah cap `export`) |
 
 ## Error Cases
 
-- **Module tanpa export**: Jika file tidak memiliki `export`, `import` menghasilkan `ImportError: Module '<path>' does not export anything — nothing to import`.
+- **Module tanpa export dan tanpa `pub`**: `import` menghasilkan `ImportError: Module '<path>' does not export anything`. Tambahkan `pub` pada deklarasi atau `export ...`.
+- **Import member private**: `import secret from ./mod` saat `secret` bukan `pub` menghasilkan `ImportError: 'secret' is private and cannot be imported`.
 - **Member tidak di-export**: `import x from ./mod` saat `x` tidak di-export module menghasilkan `ImportError: Member 'x' not found in module './mod'`.
 - **Module tidak ditemukan**: `import x from ./tidakada` menghasilkan `ImportError: Import failed for 'x' from './tidakada'`.
 - **Dotted path melompati pohon**: `import z from ./pkg.z` saat tidak ada `pkg.z` di rantai index menghasilkan `ImportError` — import dotted hanya menavigasi cabang yang benar-benar ada di pohon package.

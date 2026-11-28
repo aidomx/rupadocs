@@ -1,13 +1,13 @@
 # Memory Grammar
 
 Grammar memory membentuk node call untuk alokasi dan pelepasan memori:
-`new T(...)` dan `del(...)`, plus bentuk Contract lewat annotation dengan
-call `new Contract()`.
+`new T(...)`, `mc/mcc/remc(...)`, dan `del(...)`.
 
 Ciri khas grammar ini: **argumen pertama `new` adalah nama tipe, bukan
 ekspresi** — parser menyimpannya mentah (identifier) dan runtime yang
-membaca namanya. `new` dan `del` bukan keyword; keduanya callee biasa
-sehingga memakai grammar call yang sama dengan fungsi lain.
+membaca namanya. `new`, `mc`, `mcc`, `remc`, dan `del` bukan keyword;
+semuanya callee biasa sehingga memakai grammar call yang sama dengan
+fungsi lain.
 
 ## new T() — alokasi type-driven
 
@@ -61,9 +61,18 @@ Program:
 Arg 1 selalu nama tipe (`Identifier` / `Literal ID`): `Number`,
 `String`, `Boolean`, `Decimal`, `Ptr` untuk scalar (kapital), atau nama
 struct untuk bentuk `new People()`. Arg 2..N adalah angka: `[n]` untuk
-n elemen, `[src, n]` untuk realloc ke n elemen. Bentuk khusus:
-`new Contract(count, elemsize)` = calloc ukuran elemen eksplisit,
-`new Recontract(src, n)` = realloc handle GC apa pun.
+n elemen, `[src, n]` untuk realloc ke n elemen.
+
+Alokasi byte C-style memakai call biasa (bukan `new`):
+
+```rupa
+buf = mc(64)
+arr = mcc(4, sizeof(number))
+grown = remc(arr, 8 * sizeof(number))
+```
+
+AST-nya `Call` dengan callee `Identifier: mc` / `mcc` / `remc`, argumen
+dievaluasi seperti fungsi biasa (`sizeof(number)` adalah call).
 
 ## del — free
 
@@ -103,51 +112,19 @@ Program:
 Arity bebas — satu handle, variadic, atau array berisi handle
 (`ArrayLiteral`). Statement-style: dipanggil tanpa assignment.
 
-## new Contract() — anotasi sebagai spesifikasi alokasi
+## Anotasi tipe pada handle
 
-Source:
+Anotasi tidak mengubah alokasi (ukuran selalu eksplisit di argumen);
+ia hanya memeriksa kecocokan tipe handle saat assignment:
 
 ```rupa
-p: number = new Contract()
-list: number[] = new Contract(8)
+p: number = new Number()
+list: number[] = new Number(8)
 ```
 
-AST:
-
-```text
-Program:
-  Assignment:
-    Target:
-      Identifier: p
-    Type:
-      Identifier: number
-    Value:
-      Call:
-        Callee:
-          Identifier: new
-        Arg 1:
-          Identifier: Contract
-  Assignment:
-    Target:
-      Identifier: list
-    Type:
-      ArrayType:
-        Identifier: number
-    Value:
-      Call:
-        Callee:
-          Identifier: new
-        Arg 1:
-          Identifier: Contract
-        Arg 2:
-          Number: 8
-```
-
-Grammar-nya sama dengan `new T()` — yang membedakan ada di binding:
-annotation membawa `Type`, dan runtime mengesankan alokasi ke tipe di
-anotasi itu (arg `Contract` tidak menyebut tipe apa pun). Tanpa anotasi
-→ error. Bentuk `ArrayType` pada anotasi menghasilkan raw block yang
-diakses lewat subscript.
+`new Number(8)` tetap 8 elemen; `Number` adalah tipe elemen, dan
+`number[]` mencocokkan elemen `number`. Handle hasil `mc/mcc/remc`
+tidak membawa tipe elemen, jadi cocok untuk anotasi `ptr`.
 
 ## Akses isi handle
 
@@ -201,6 +178,7 @@ Program:
 |--------|------|------------|
 | `new T(...)` | Call (callee `new`) | Arg 1 = nama tipe, tidak dievaluasi |
 | `del(...)` | Call (callee `del`) | Handle / variadic / `ArrayLiteral` |
-| `p: T = new Contract()` | Assignment + Type | Tipe dari anotasi |
+| `mc(n)` / `mcc(c, s)` / `remc(p, n)` | Call | Fungsi native biasa, argumen dievaluasi |
+| `p: T = new T()` | Assignment + Type | Anotasi memeriksa tipe handle |
 | `x[i]` pada handle | Subscript | Bounds check saat eksekusi |
 | `obj.field` pada handle | Member / MemberAssign | Offset layout struct |

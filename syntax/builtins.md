@@ -98,94 +98,41 @@ print(sizeof(number[])) // 16 (representasi array: items + length)
 
 > `number` = 8 byte (64-bit, sejak 2026-09-18); sebelumnya 4.
 
-## new Contract() — anotasi sebagai spesifikasi alokasi
+## mc / mcc / remc — alokasi C-style (byte)
 
-Tipe disebut **sekali**, di anotasi — tanpa `new Object()/new
-String()/new Array()`. Satu form untuk semua penampung:
+Tiga builtin global tanpa import dengan tanggung jawab masing-masing:
 
-```rupa
-p: number      = new Contract()    // 1 elemen number, zeroed
-buf: number    = new Contract(4)   // 4 elemen — sizeof(buf) == 16
-list: number[] = new Contract(8)   // blok 8 elemen (raw block)
-data: People   = new Contract()    // sizeof(People) zeroed
-
-buf[2] = 7
-list[1] = 99
-p = "str"           // TypeError — kontrak type permanen
-```
-
-| Aturan | Catatan |
-|--------|---------|
-| Wajib anotasi | `p = new Contract()` polos → TypeError (kontraknya anotasi itu) |
-| `T[]` = raw block | akses `list[i]` via indexing — satu model dengan scalar |
-| Struct member access | `data.age = 30` / `print(data.age)` — offset dari layout struct, tipe field dicek |
-| Registry v3 | nama tipe elemen tersimpan di registry → view check = lookup |
-| Blok mentah ukuran bebas | `new Contract(count, elemsize)` — calloc dengan ukuran elemen eksplisit, mis. `new Contract(4, sizeof(number))`; bebas anotasi (tipe anotasi diabaikan pada bentuk ini) |
-
-**Member access struct** — field scalar (`number/decimal/boolean`) baca-
-tulis native via layout offset; field tak dikenal ditolak:
+| Builtin | Padanan C | Ukuran | Zeroed |
+|---------|-----------|--------|--------|
+| `mc(n)` | `malloc(n)` | `n` byte | tidak |
+| `mcc(count, size)` | `calloc(count, size)` | `count × size` byte | ya |
+| `remc(ptr, n)` | `realloc(ptr, n)` | `n` byte | byte baru tidak dijamin |
 
 ```rupa
-data: People = new Contract()
-data.age = 30
-data.score = 3.14
-data.active = true
-print(data.age)          // 30
-data.ghost = 1          // TypeError: unknown field
+buf = mc(64)                  // 64 byte; buf[i] = byte ke-i
+arr = mcc(4, sizeof(number))  // 4 elemen number, zeroed
+arr[2] = 7
+
+grown = remc(arr, 8 * sizeof(number)) // 8 elemen; isi terkopi
+grown[7] = 99
+
+print(sizeof(grown))          // 64
+del(grown)                    // free
 ```
 
-**Nested struct & array of struct** — field struct bertingkat diakses
-sebagai view handle ke posisi field-nya (kepemilikan tetap di blok
-owner), jadi rantai member bekerja penuh. Elemen array-of-struct juga
-view — akses field per elemen:
+`mc` mendaftarkan elemen 1 byte, jadi `buf[i]` mengakses byte. Untuk
+blok ber-elemen lebih besar gunakan `mcc` atau `new T(n)`.
 
-```rupa
-Inner { x: number }
-Outer {
-    inner: Inner
-    y: number
-}
-
-o: Outer = new Contract()
-o.inner.x = 42
-print(o.inner.x)         // 42
-
-Point {
-    x: number
-    y: number
-}
-arr: Point = new Contract(4)
-arr[0].x = 5
-print(arr[1].x)          // 0 — elemen lain tak tersentuh
-```
-
-Layout struct mengikuti C: field diselaskan pada alignment-nya
-(`sizeof(Mixed)` dengan `boolean` + `number` = 16), total size kelipatan
-alignment terbesar. `del` pada view handle ditolak — hapus blok ownernya.
-
-Indexing elemen tetap tersedia: `data[0]`, dan handle nested
-(`p2: Point = new Contract()`; `p2.x + p2.y`) bekerja penuh.
-
-**String slot first-class** — field/variable `string` pada handle
-Contract benar-benar menyimpan teks: assignment menulis ke slot
-(write-through), pembacaan membaca slot (read-through):
-
-```rupa
-name: string = new Contract()   // slot string, kosong
-name = "rudi"                   // tulis ke slot (gcstrdup internal)
-name = dupl("rudi", 3)          // tulis ptr hasil dupl ke slot
-print(name)                     // read-through → "rudi"
-type(name)                      // "string" — handle ter-transparansi penuh
-```
-
-RHS **string atau ptr hasil dupl** → tulis ke slot; RHS **ptr lain** →
-rebind handle biasa. `compare(name, "rudi")` membaca slot.
+`remc` mempertahankan ukuran & tipe elemen bila ukuran baru masih
+kelipatan ukuran elemen lama, sehingga hasil `mcc`/`new T` tetap bisa
+diindeks `x[i]`. Realloc selalu memindahkan blok — handle lama menjadi
+dangling dan akses berikutnya = `MemoryError`; view handle ditolak.
 
 ## new/del — alokasi type-driven (GC-tracked)
 
-Lapisan alokasi utama: bahasa MEMANFAATKAN pengetahuan tipe — ukuran
-otomatis `sizeof(T)`, `n` = jumlah **elemen** (byte tidak pernah muncul
-di API), hasil zeroed. Global — tanpa import.
+Untuk blok bertipe, `new T()` tetap tersedia: ukuran otomatis
+`sizeof(T)`, `n` = jumlah **elemen**, hasil zeroed, dan tipe elemen
+tercatat di registry. Global — tanpa import.
 
 ```rupa
 x = new Number()        // 1 elemen (zeroed)
@@ -208,13 +155,69 @@ del([a, b])             // dari array
 | `new T()` | 1 elemen, zeroed |
 | `new T(n)` | n elemen, zeroed |
 | `new T(src, n)` | realloc ke n elemen — handle lama dangling |
-| `new Recontract(src, n)` | realloc handle GC apa pun (raw/Contract) ke n elemen — ukuran & tipe elemen dari blok src |
 | `del(x, ...)` / `del([x, y])` | free variadic / dari array |
 
 **Kapitalisasi**: `new Number()`, bukan `new number()` — `new number()`
 bentrok dengan penanda tipe `x: number`. Bentuk kapital berlaku untuk
 scalar (`Number/String/Boolean/Decimal/Ptr`); struct pakai nama aslinya
 (`new People()`).
+
+**Member access struct** — field scalar (`number/decimal/boolean`) baca-
+tulis native via layout offset; field tak dikenal ditolak:
+
+```rupa
+data: People = new People()
+data.age = 30
+data.score = 3.14
+data.active = true
+print(data.age)          // 30
+data.ghost = 1          // TypeError: unknown field
+```
+
+**Nested struct & array of struct** — field struct bertingkat diakses
+sebagai view handle ke posisi field-nya (kepemilikan tetap di blok
+owner), jadi rantai member bekerja penuh. Elemen array-of-struct juga
+view — akses field per elemen:
+
+```rupa
+Inner { x: number }
+Outer {
+    inner: Inner
+    y: number
+}
+
+o: Outer = new Outer()
+o.inner.x = 42
+print(o.inner.x)         // 42
+
+Point {
+    x: number
+    y: number
+}
+arr: Point = new Point(4)
+arr[0].x = 5
+print(arr[1].x)          // 0 — elemen lain tak tersentuh
+```
+
+Layout struct mengikuti C: field diselaskan pada alignment-nya
+(`sizeof(Mixed)` dengan `boolean` + `number` = 16), total size kelipatan
+alignment terbesar. `del` pada view handle ditolak — hapus blok ownernya.
+
+**String slot first-class** — field/variable `string` pada handle
+string (`new String()`) atau field struct benar-benar menyimpan teks:
+assignment menulis ke slot (write-through), pembacaan membaca slot
+(read-through):
+
+```rupa
+name: string = new String()     // slot string, kosong
+name = "rudi"                   // tulis ke slot (gcstrdup internal)
+name = dupl("rudi", 3)          // tulis ptr hasil dupl ke slot
+print(name)                     // read-through → "rudi"
+type(name)                      // "string" — handle ter-transparansi penuh
+```
+
+RHS **string atau ptr hasil dupl** → tulis ke slot; RHS **ptr lain** →
+rebind handle biasa. `compare(name, "rudi")` membaca slot.
 
 **Akses isi** — scalar = buffer 1 elemen; `x[0]` baca/tulis dengan
 bounds check dari registry (ukuran blok tersimpan per alokasi):
@@ -232,19 +235,19 @@ umur variable.
 
 **Guard** — `del` pada pointer bukan milik GC / double-free →
 `MemoryError` + eksekusi berhenti. `sizeof(p)` pada handle
-mengembalikan ukuran blok terdaftar (12 untuk `new Number(3)`).
+mengembalikan ukuran blok terdaftar (24 untuk `new Number(3)`).
 
-**new Recontract(src, n)** — realloc untuk handle GC apa pun, raw
-maupun Contract: ukuran elemen dan tipe elemen diwarisi dari blok
-`src` (bukan tipe baru). Handle lama dangling setelah call — aksesnya
-terdeteksi guard; view handle ditolak (realloc ownernya):
+**realloc C-style** — untuk handle apa pun gunakan `remc(ptr, n)`
+(ukuran byte); isi terkopi dan metadata elemen dipertahankan bila
+kelipatan. Handle lama dangling setelah call — aksesnya terdeteksi
+guard; view handle ditolak (realloc ownernya):
 
 ```rupa
-n: number[] = new Contract(4)
-n[0] = 11
-m = new Recontract(n, 8)    // grow 4 -> 8, isi terkopi
-m[7] = 22
-print(m[0], " ", m[7])       // 11 22
+arr = mcc(4, sizeof(number))
+arr[0] = 11
+grown = remc(arr, 8 * sizeof(number))    // grow 4 -> 8, isi terkopi
+grown[7] = 22
+print(grown[0], " ", grown[7])           // 11 22
 ```
 
 ## pin family — DIHAPUS (legacy)
@@ -252,19 +255,18 @@ print(m[0], " ", m[7])       // 11 22
 `pin`, `elpin`, `repin`, `repins`, dan `unpin` sudah dihapus dari
 runtime — memanggilnya → `TypeError`.
 
-Penggantinya di halaman ini: [`new/del`](#new-del-alokasi-type-driven-gc-tracked)
-dan [`new Contract()`](#new-contract-anotasi-sebagai-spesifikasi-alokasi)
-— satu pintu alokasi type-driven dengan view check otomatis dari
-registry (tanpa `sizeof` di setiap site).
+Penggantinya di halaman ini: [`mc/mcc/remc`](#mc--mcc--remc--alokasi-c-style-byte)
+dan [`new/del`](#new-del--alokasi-type-driven-gc-tracked) — alokasi
+dengan view check otomatis dari registry (tanpa `sizeof` di setiap site).
 
-## Operasi blok & string — di atas handle Contract
+## Operasi blok & string — di atas handle GC
 
-Operasi blok bekerja pada handle Contract yang sudah ada (posisi tulis
+Operasi blok bekerja pada handle GC yang sudah ada (posisi tulis
 wajib ptr milik GC; posisi baca menerima ptr GC **atau** string biasa).
 `dupl` mengalokasikan blok string baru yang terdaftar di GC.
 
 ```rupa
-p = new Contract(8)             // 8 elemen number, zeroed
+p = mcc(8, sizeof(number))      // 8 elemen number, zeroed
 cset(p, 0, 64)                  // memset — clear buffer
 q = ccpy(p, "rupa", 5)          // memcpy — string sebagai sumber baca
 q == p                          // true — return dest

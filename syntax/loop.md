@@ -55,6 +55,24 @@ while x < 10 {
 }
 ```
 
+Iterasi elemen array (`for in`):
+
+```rupa
+chars = [
+    { name: "wizard" },
+    { name: "goblin" }
+]
+for c in chars: print(c.name)
+```
+
+Bentuk blok juga berlaku:
+
+```rupa
+for c in chars {
+    print(c.name)
+}
+```
+
 ## Kapan digunakan?
 
 Gunakan `for` untuk iterasi maju, `rev` untuk iterasi mundur, dan `while` untuk iterasi berdasarkan condition.
@@ -117,6 +135,16 @@ while x < 5 {
     x++
 }
 ```
+
+## `for in` — iterasi array
+
+`for <nama> in <array>` mengisi `<nama>` dengan elemen array satu per
+satu. Iterable dievaluasi **sekali** saat loop mulai. `break` dan
+`continue` bekerja seperti loop lain. Iterable non-array = `TypeError`.
+
+Binding mengikuti aturan yang sama dengan loop range: bila `<nama>`
+belum ada sebelum loop, ia dilepas setelah loop; bila sudah ada, ia
+tetap hidup dengan nilai elemen terakhir.
 
 ## Binding variabel loop (sejak 2026-09-28)
 

@@ -26,8 +26,8 @@ irexec`), execution **18/18** (`rupa test exec`), REPL **37/37**
 
 Tooling baru v0.2.2: opcode disassembler `rupa ir` (IR readable per
 opcode untuk debugging pipeline), build library `lib/librupa.a` +
-`lib/librupa.so` (rbot `libraryName`/`libraryShared`) untuk embedding
-rbot/rupad via `#include <rupa.h>`.
+`lib/librupa.so` (satria `libraryName`/`libraryShared`) untuk embedding
+satria/rupad via `#include <rupa.h>`.
 
 Batch runner baru: `rupa test [kategori] [--list] [--select n]` dengan
 kategori `syntax` (default), `ast`, `ir`, `irexec`, `exec`, `semantics`,
@@ -106,7 +106,7 @@ menulis file; `docs/modules/syntax/view.md`).
 
 Di luar hitungan: rupamemory (sizeof, blok ops contract ccpy/cmove/cset,
 dup family) built-in global tanpa import. pin/elpin/repin/repins/unpin
-**dihapus** — alokasi satu pintu lewat `new/del` + `new Contract()`;
+**dihapus** — alokasi satu pintu lewat `mc/mcc/remc` + `new T()`;
 blok ops lama `setpin/movepin/copypin` di-rename `cset/cmove/ccpy`.
 
 ### ❌ Belum Tersedia
@@ -245,12 +245,12 @@ private + PrivateError), `assignment.md` (statement satu baris `;`/`,` +
   preprocessor C-style (const enum block, `def`, `ifdef`)
 - Design tipe: number 64-bit ✅, void ✅, const binding ✅, char/int skip,
   bigint defer
-- new Contract / new T() / del / string slot — ✅ Done; terbuka:
+- mc/mcc/remc + new T() / del / string slot — ✅ Done; terbuka:
   `new string()`, interaksi const × del
-- new Recontract(src, n) ✅ — realloc handle GC apa pun (raw/Contract);
-  elemSize & tipe elemen diwarisi dari blok src
-- new Contract(count, elemsize) ✅ — calloc custom ukuran elemen
-  eksplisit; bebas anotasi
+- mc(n) ✅ — malloc n byte; mcc(count, size) ✅ — calloc zeroed;
+  remc(ptr, n) ✅ — realloc byte, metadata elemen dipertahankan bila
+  kelipatan
+- new Contract / new Recontract — ❌ dihapus (digantikan mc/mcc/remc)
 - pin family sunset ✅ — dihapus dari runtime; docs diarsipkan ke
   `docs/legacy/pin-family.md`, view check handle kini registry v3
   (`memoryHandleTypeCheck`)

@@ -17,6 +17,7 @@ module di `src/stdlib/` (mis. `os`, `io`, `thread`).
 | Modul                   | Import                                         | Fungsi utama                                                          |
 | ----------------------- | ---------------------------------------------- | --------------------------------------------------------------------- |
 | [math](math.md)         | `import math from rupa`                        | abs, min, max, floor, ceil, round, sqrt, pow, random                  |
+| [collections](collections.md) | `import collections from rupa`           | map, filter, reduce, find, some, every, sum, unique, sort, chunk      |
 | [os](os.md)             | `import os from rupa`                          | exec, getcwd, getenv, chdir, mkdir, listdir, info                     |
 | [io](io.md)             | `import io from rupa`                          | input, toNumber                                                       |
 | [json](json.md)         | `import json from rupa`                        | stringify, parse                                                      |

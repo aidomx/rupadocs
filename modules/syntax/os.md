@@ -32,6 +32,7 @@ print(output)
 ```
 
 `os.exec()` mengembalikan output dari command sebagai string.
+Stderr command ikut digabung ke output (urutan tetap sesuai proses).
 
 ```rupa
 // Cek versi node
@@ -41,6 +42,32 @@ print(version)
 // Cek disk usage
 disk = os.exec("df -h /")
 print(disk)
+```
+
+#### Callback — output mengalir selagi command berjalan
+
+Argumen kedua opsional berupa fungsi. Callback dipanggil untuk setiap
+baris output (newline ikut di dalam string), jadi `print` di dalamnya
+mereproduksi output command apa adanya tanpa menunggu command selesai.
+
+```rupa
+log(line: string): void {
+  print(line)
+}
+
+os.exec("make -j4", log)
+```
+
+Baris terakhir tanpa newline tetap dikirim apa adanya. Callback juga
+bisa memakai fungsi native, dan kesalahan callback menghentikan command
+(pipe ditutup) lalu diteruskan sebagai error.
+
+Tanpa callback, perilaku lama tetap: seluruh output dikembalikan sebagai
+string setelah command selesai.
+
+```rupa
+out = os.exec("ls -la")
+print(out)
 ```
 
 ### Membaca environment variable
