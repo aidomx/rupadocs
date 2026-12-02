@@ -21,8 +21,10 @@ r.id.card.source  // "res/template.rpx"
 r.id.card.children // marker child langsung di dalam html elemen
 ```
 
-Setiap nama marker bersifat **tunggal**: dua `id="@card"` di mana pun di
-`res/` menghentikan scan dengan pesan duplikat.
+Nama marker boleh berulang; `r.id`/`r.find` memakai kemunculan
+**pertama** dan scan tidak berhenti. Marker milik satu file diambil lewat
+`r.file(path)` (nama seperti `@root` boleh berulang antar komponen), dan
+`r.parse(html)` memindai potongan HTML langsung.
 
 ## render — suntik konten
 
@@ -40,6 +42,26 @@ html = render(r.id.card, "Hello")
 print(html)
 // <div id="@card">Hello</div>
 ```
+
+## Binding, repeat, if
+
+Saat elemen dirender, body dan nilai atribut menerima `{{path}}`
+(auto-escape) dan `{{{path}}}` (HTML mentah). `repeat="slot"` menggandakan
+elemen per item array (scope item + `{{@index}}`/`{{@first}}`/`{{@last}}`,
+fallback ke scope induk); `if="path"`/`if="!path"` menghapus elemen
+falsy. Atribut direktif dibuang dari output. Direktif hanya diproses pada
+elemen bermarker `id="@..."`; binding `{{...}}` berlaku di teks mana pun.
+
+```rupa
+html = renderAll(r.id.list, {
+  items: [{ nama: "a" }, { nama: "b" }]
+})
+// <li id="@row">a</li><li id="@row">b</li>
+```
+
+`renderHtml(source, slots)` memakai jalur yang sama untuk string HTML
+langsung (tanpa file `.rpx`). `<include src="...">` diperluas relatif ke
+`res/` sebelum scan.
 
 ## Contoh end-to-end
 

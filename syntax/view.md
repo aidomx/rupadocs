@@ -70,18 +70,18 @@ r.id.card.children // marker yang berada di dalam elemen ini (langsung)
 `<div id="@card"><h1 id="@title">Judul</h1></div>`, `r.id.card.children`
 berisi `[r.id.title]` (child langsung, urut posisi).
 
-### id bersifat tunggal
+### nama marker ganda
 
-Satu nama marker hanya boleh ada **satu** di seluruh `res/` — dua marker
-dengan nama sama menghentikan scan dengan error:
+`r.id.<name>` tetap handle tunggal untuk nama yang dipakai berulang:
+kemunculan **pertama** yang dipilih, dan scan **tidak** berhenti lagi.
+Marker per file tersedia lewat `r.file(path)`, jadi nama seperti `@root`
+boleh berulang antar komponen:
 
-```text
-resources: duplikat id="@card" di res/template.rpx
-resources: scan dihentikan (duplikat id)
+```rupa
+r.file("res/pages/landing.rpx").root   // marker @root di file itu
+r.find("landing")                      // lookup dinamis, sama dengan r.id
+r.parse("<div id=\"@x\">hi</div>")     // scan potongan HTML langsung
 ```
-
-Ini konsekuensi dari desain: `r.id.<name>` adalah handle tunggal, bukan
-koleksi.
 
 ### render — suntik konten
 
@@ -92,6 +92,82 @@ file `.rpx` tidak pernah ditulis:
 ```rupa
 render(r.id.card, "Halo")
 // <div id="@card">Halo</div>
+```
+
+### Binding teks — `{{path}}` / `{{{path}}}`
+
+Saat elemen dirender (`render`, `renderAll`, `renderDocument`, atau
+`renderHtml`), body dan nilai atribut menerima binding:
+
+- `{{path}}` — teks di-escape otomatis (`& < > " '`).
+- `{{{path}}}` — HTML mentah, tanpa escape.
+- `\{` / `\}` — kurung literal di dalam string Rupa.
+
+`path` boleh bertingkat (`user.name`) dan menembus object literal maupun
+`new Object()`:
+
+```html
+<!-- res/components/card.rpx -->
+<article id="@card" class="card">
+  <h3>{{title}}</h3>
+  <p>{{body}}</p>
+</article>
+```
+
+```rupa
+render(r.id.card, { title: "Halo", body: "<b>dunia</b>" })
+// <h3>Halo</h3><p>&lt;b&gt;dunia&lt;/b&gt;</p>
+```
+
+### repeat — daftar
+
+Atribut `repeat="slot"` menggandakan elemen untuk setiap item array.
+Scope di dalam elemen = item, ditambah `{{@index}}`, `{{@first}}`,
+`{{@last}}`. Path yang tidak ada di item dicari ke scope induk. Array
+kosong membuat elemen hilang seluruhnya.
+
+```html
+<ul id="@list" class="steps">
+  <li id="@row" repeat="steps" class="step">
+    <h3>{{title}}</h3>
+    <code id="@rowCmd" if="cmd">{{cmd}}</code>
+  </li>
+</ul>
+```
+
+```rupa
+render(r.id.list, { steps: [
+  { title: "Pasang", cmd: "rupa go dev" },
+  { title: "Tulis", cmd: "" }
+] })
+```
+
+### if — kondisional
+
+`if="path"` menghapus elemen bila nilainya falsy; `if="!path"` untuk
+negasi. Hanya menerima path, bukan ekspresi penuh. `repeat` dan `if`
+boleh digabung pada elemen yang sama, dan atribut direktif (`repeat`,
+`if`) dibuang dari output.
+
+Direktif hanya diproses pada elemen bermarker `id="@..."` — binding
+`{{...}}` tetap bekerja di teks mana pun. Jadi elemen kondisional/repeat
+perlu marker (mis. `id="@rowCmd"` seperti contoh di atas).
+
+### include — partial
+
+`<include src="pages/hero.rpx">` diperluas relatif ke `res/` sebelum
+scan, sehingga partial tidak perlu dipindai terpisah dan boleh dipakai
+di beberapa halaman.
+
+### renderHtml — potongan HTML
+
+`renderHtml(source, slots)` memakai jalur sintaks yang sama untuk string
+HTML langsung (tanpa file `.rpx`), berguna untuk komponen string dan
+test:
+
+```rupa
+renderHtml("<p>Halo {{nama}}</p>", { nama: "Rupa" })
+// <p>Halo Rupa</p>
 ```
 
 ### renderAll / renderDocument — banyak slot
