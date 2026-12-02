@@ -74,3 +74,24 @@ Catatan pemisah baris: `,`/`;` di AKHIR baris adalah terminator kosong,
 bukan pemisah — `x = 1,` sama saja dengan `x = 1`. Statement ber-keyword
 (`for`, `import`, `namespace`, ...) tidak dipecah oleh `,`/`;` karena
 header grammar mereka sendiri mengonsumsi separator tersebut.
+
+## Ekspresi multi-baris
+
+Baris baru **setelah operator infix** (`+`, `-`, `*`, `/`, `%`, `|`, `&&`,
+`||`, perbandingan, `=`, dan compound assignment) diperlakukan sebagai
+lanjutan ekspresi, bukan akhir statement. Baris berikutnya harus diawali
+value; `}`/`)` atau EOF membuat input dianggap tidak lengkap.
+
+```rupa
+total = 1 +
+  2 +
+  3
+print(total)        // 6
+
+pesan = "Halo, " +
+  "Rupa!"
+print(pesan)        // Halo, Rupa!
+```
+
+Operator di **awal** baris berikutnya bukan bentuk lanjutan yang sah —
+letakkan operator di akhir baris sebelumnya.

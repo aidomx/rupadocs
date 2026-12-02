@@ -68,6 +68,67 @@ Inilah alasan utama enkripsi: `.spec` yang mengandung kredensial asli
 tidak boleh terbaca sembarangan — kasus yang sama dengan `.env` yang
 tidak sengaja ter-upload.
 
+### hot.* — hot reload `rupa go dev`
+
+```text
+hot.reload: true            # default true
+hot.list: [
+  "app",                    # direktori → dipantau rekursif untuk *.rp
+  "serve.rp"                # file → dipantau langsung
+]
+```
+
+`hot.reload: false` mematikan polling. `hot.list` berisi path relatif
+`root:`; direktori dipindai rekursif dan hanya file `.rp` yang dihitung,
+file eksplisit dipantau langsung. Kosong/tidak diisi = default:
+`serve.rp` + entry `app/main.rp`. Path yang tidak ditemukan diabaikan
+tanpa menggagalkan `rupa go dev`.
+
+Perubahan pada file ter-watch mengeksekusi ulang `serve.rp`. Pada gaya
+`http.createServer()`, server lama dihentikan (thread di-join, port
+dilepas) lalu server baru bind lagi — respons yang sedang berjalan tidak
+terputus. Reload yang gagal menampilkan error; server menunggu perubahan
+berikutnya.
+
+### alias_paths — alias import per-project
+
+```text
+alias_paths: {
+  "@app": "{root}/app",
+  "@lib": "lib"
+}
+```
+
+Key wajib berawalan `@`; `{root}` diganti akar project, nilai relatif lain
+dihitung dari akar project, dan nilai absolut dipakai apa adanya. Target
+harus direktori — target yang tidak ada dilewati dengan peringatan.
+
+```rupa
+import h1_6 from @app.lib.headings   // <root>/app/lib/headings.rp
+```
+
+Pencocokan berbatas segmen dan alias terpanjang menang: `@app` cocok
+untuk `@app.main`/`@app/main` tetapi tidak untuk `@apple`; bila ada
+`@app` dan `@app.x`, path `@app.x.*` memakai `@app.x`. Tanpa alias
+terdaftar, `@path` kembali ke perilaku lama (relatif cwd), jadi
+`rupa file.rp` di luar `rupa go` tetap jalan.
+
+### Bentuk nilai
+
+Parser `.spec` menerima `key: value` datar, key bertitik
+(`hot.reload`), dan nilai list/map — inline maupun multiline:
+
+```text
+settings: { host: "127.0.0.1", port: 8000 }
+settings: {
+  host: "127.0.0.1",
+  port: 8000
+}
+```
+
+Komentar `#` diabaikan, termasuk di dalam list/map; `#` di dalam tanda
+kutip tetap bagian nilai.
+
 ### Kebijakan upload
 
 - `.spec.example` — plaintext, aman di-upload.

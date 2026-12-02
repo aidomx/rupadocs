@@ -95,7 +95,7 @@ untuk coalescing (lihat `docs/syntax/fallback.md`).
 
 ### ✅ Siap — 11 modul native
 
-os, io, json, thread, math, string (`stdstring`), http, datetime, regex,
+os, io, json, thread, math, strings, html, http, datetime, regex,
 crypto, net — docs di `docs/modules/syntax/*.md` + `docs/modules/grammar/*.md`.
 
 ### ✅ Siap — 5 Rupa packages

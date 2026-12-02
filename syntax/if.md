@@ -11,7 +11,7 @@ Dengan block dan branch:
 ```rupa
 if x > 0 {
     print("positive")
-} elseif x == 0 {
+} else if x == 0 {
     print("zero")
 } else {
     print("negative")
@@ -20,7 +20,7 @@ if x > 0 {
 
 ## Kapan digunakan?
 
-Gunakan `if` untuk menjalankan body berdasarkan condition. Gunakan `elseif` untuk condition lanjutan dan `else` untuk kondisi selain branch sebelumnya.
+Gunakan `if` untuk menjalankan body berdasarkan condition. Gunakan `else if` (dua kata) untuk condition lanjutan dan `else` untuk kondisi selain branch sebelumnya.
 
 ## Apa hasilnya?
 
@@ -33,7 +33,7 @@ x = 10
 
 if x > 0 {
     print("positive")
-} elseif x == 0 {
+} else if x == 0 {
     print("zero")
 } else {
     print("negative")

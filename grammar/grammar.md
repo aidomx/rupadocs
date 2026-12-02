@@ -36,7 +36,7 @@ statement
 │   └── conditional assignment
 ├── function / call
 ├── struct
-├── if / elseif / else
+├── if / else if / else
 ├── loop
 ├── print
 ├── return

@@ -69,6 +69,41 @@ print(toString(true))   // "true"
 print(toString(null))   // "null"
 ```
 
+## modhelp(module?, NO_PRETTY?)
+
+Introspeksi modul stdlib bawaan dan cetak hasilnya sebagai JSON. Tanpa
+argumen, yang dicetak adalah daftar nama modul. Return `null`.
+
+```rupa
+modhelp()                    // {"modules": ["collections", ...]}
+modhelp("http")              // JSON pretty: functions + constants
+modhelp("http", NO_PRETTY)  // JSON satu baris
+```
+
+Bentuk info satu modul:
+
+```json
+{
+  "module": "http",
+  "exports": 14,
+  "functions": [
+    {"name": "createServer", "params": 0},
+    {"name": "get", "params": 1}
+  ],
+  "constants": [
+    {"name": "METHODS", "type": "array", "size": 9},
+    {"name": "STATUS_CODES", "type": "object", "size": 63},
+    {"name": "maxHeaderSize", "type": "number", "value": 8192}
+  ]
+}
+```
+
+`params` adalah arity registrasi native/runtime function. Konstanta
+menyertakan `type`; `size` untuk array/object, `length` untuk string,
+dan `value` untuk number/boolean. Nama modul tak dikenal = `ModuleError`.
+`NO_PRETTY` adalah konstanta global `true`; argumen truthy apa pun juga
+berarti mode satu baris.
+
 ## println(...)
 
 Seperti `print`, tetapi selalu menambahkan tepat satu newline di akhir.

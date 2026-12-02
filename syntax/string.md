@@ -67,6 +67,19 @@ Potong string `slice(start, end?)` — `end` opsional, index negatif dihitung da
 "hello".replace("l", "L")         // "heLlo" (satu penggantian pertama)
 ```
 
+### Interpolasi
+
+String literal mendukung `{ekspresi}` — variabel, binary, member, dan
+function call. Bentuk lama `{{ekspresi}}` tetap didukung. Escape `\{` dan
+`\}` untuk kurung kurawal literal:
+
+```rupa
+name = "Rupa"
+print("Halo, {name}!\n")        // Halo, Rupa!
+print("1 + 1 = {1 + 1}\n")      // 1 + 1 = 2
+print("kurung \{name\}\n")      // kurung {name}
+```
+
 ### Indexing
 
 Satu karakter dapat diakses dengan subscript:

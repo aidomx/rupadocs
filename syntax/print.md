@@ -35,36 +35,44 @@ print(add(1, 2), [3, 4])
 
 print() mendukung interpolasi di dalam string literal. Ada dua bentuk:
 
-### `{variable}` — Variable interpolation
+### `{expression}` — Interpolasi ekspresi
 
-Single curly braces untuk menampilkan nilai variabel langsung:
+Kurung tunggal menerima nama variabel maupun ekspresi penuh (binary,
+member access, function call):
 
 ```rupa
 x = 10;
-print('x = {x}'); // output: x = 10
-print('{name}\n'); // output: nama + newline
+print('x = {x}');        // output: x = 10
+print('{x + 5}\n');      // output: 15 + newline
+print('{user.name}');    // output: nilai field name
+print('{add(1, 2)}');    // output: 3
 ```
 
-### `{{expression}}` — Expression interpolation
+### `{{expression}}` — Bentuk lama (tetap didukung)
 
-Double curly braces untuk mengevaluasi ekspresi, termasuk function call dan member access:
+Double curly braces mengevaluasi ekspresi yang sama; tidak ada perbedaan
+hasil dengan `{expression}`. Bentuk ini dipertahankan untuk kompatibilitas:
 
 ```rupa
-add(a, b) { return a + b }
-print('{{add(1, 2)}}\n'); // output: 3 + newline
-
-obj = { name: 'Rupa' };
-print('{{obj.name}}'); // output: Rupa
-
 print('{{x + y}}\n'); // output: hasil penjumlahan + newline
 ```
 
-### Perbedaan `{ }` dan `{{ }}`
+### Kurung kurawal literal
 
-| Syntax     | Keterangan                                 | Contoh               |
-| ---------- | ------------------------------------------ | -------------------- |
-| `{x}`      | Variable lookup langsung                   | `"{x}"` → `10`       |
-| `{{expr}}` | Ekspresi penuh (binary, call, member, dll) | `"{{x + y}}"` → `30` |
+Escape `\{` dan `\}` untuk menulis kurung kurawal sebagai teks biasa,
+bukan interpolasi:
+
+```rupa
+print('contoh \{x + 1\}\n'); // output: contoh {x + 1}
+```
+
+### Perbandingan
+
+| Syntax     | Keterangan                              | Contoh               |
+| ---------- | --------------------------------------- | -------------------- |
+| `{expr}`   | Ekspresi penuh / variable lookup        | `"{x + y}"` → `30`   |
+| `{{expr}}` | Bentuk lama, hasil sama dengan `{expr}` | `"{{x + y}}"` → `30` |
+| `\{` `\}`  | Kurung kurawal literal                  | `"\{x\}"` → `{x}`    |
 
 ### AST Representation
 
@@ -175,7 +183,7 @@ Gunakan print() untuk menampilkan output ke terminal.
 
 · Multiple arguments dipisahkan koma.
 · Interpolasi memudahkan penyisipan ekspresi di dalam teks.
-· Gunakan `{x}` untuk variable sederhana, `{{x + y}}` untuk ekspresi kompleks.
+· Gunakan `{x}` atau `{x + y}` untuk menyisipkan nilai; `{{...}}` tetap didukung.
 · Gunakan format printf-style (`%s`, `%d`, ...) saat perlu alignment, padding, atau format angka.
 · Gunakan `stderr` untuk pesan error dan `stdout` untuk output normal.
 

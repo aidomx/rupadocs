@@ -37,7 +37,7 @@ statement
 ├── function / call
 ├── struct
 ├── enum
-├── if / elseif / else
+├── if / else if / else
 ├── loop
 ├── print
 ├── return

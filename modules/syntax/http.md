@@ -39,12 +39,132 @@ server = http.server(8080, handler)
 - `req.path` — URL path
 - `req.headers` — raw headers string
 - `req.body` — request body
+- `req.params` — parameter route `:nama` (object string; kosong bila tidak ada)
+
+Handler boleh `return` string sebagai body selama `res.body` kosong, dan
+expression statement terakhir juga dipakai — `render(...)` cukup ditulis
+sebagai statement terakhir, tidak wajib `res.body =`/`return`.
 
 **Response object:**
 - `res.status` — status code (default: 200)
-- `res.body` — response body
+- `res.body` — response body — ditulis langsung, tidak perlu `return res`
 - `res.setHeader(key, value)` — set response header
 - `res.json(obj)` — serialize objek ke JSON
+
+Respons dikirim otomatis setelah handler selesai, jadi tidak ada
+`res.send()`. Handler boleh `return` string — string itu jadi body selama
+`res.body` tidak diisi.
+
+## `http.createServer()` — app + route
+
+Gaya Node/Express di atas `http.server`: satu app dengan route table,
+boleh blokir di `listen`.
+
+```rupa
+import http, spec from rupa
+
+app = http.createServer()
+
+app.get('/', _)                        # halaman otomatis: app/main.rp
+app.get('/api', (req, res) => {         # handler eksplisit
+  res.json({"ok": true})
+})
+
+app.listen(spec.settings.port,
+           "Server run on http://{{spec.settings.host}}:{{spec.settings.port}}")
+```
+
+- **Method:** `app.get`, `app.post`, `app.put`, `app.patch`, `app.delete`,
+  `app.head`, `app.options`. Path harus diawali `/`; slash penutup
+  diabaikan (`/about/` = `/about`).
+- **Route berparameter:** segmen `:nama` menangkap satu segmen path dan
+  mengisinya ke `req.params.nama` (selalu string, belum di-decode):
+  `app.get('/card/:id', (req, res) => { res.body = req.params.id })`.
+  Beberapa param boleh dalam satu path (`/user/:name/post/:id`). Rute
+  exact selalu menang atas pattern, lalu pattern dicoba sesuai urutan
+  registrasi. Path yang hanya cocok dengan method lain tetap `405`.
+- **Handler opsional:** `(req, res)`, `(req)`, atau `()` — param diisi
+  sesuai jumlah yang dideklarasikan.
+- **`_` (atau tanpa argumen ke-2):** rute halaman otomatis. File dicari
+  relatif cwd: `/` → `app/main.rp`, `/about` → `app/about.rp` lalu
+  `app/about/main.rp`, `/a/b` → `app/a/b.rp` lalu `app/a/b/main.rp`.
+  Segmen `:param` dilewati saat mencari file, jadi `/card/:id` memakai
+  `app/card.rp` lalu `app/card/main.rp`. Halaman dijalankan per request
+  (simpan file = request berikutnya pakai versi baru) lalu `main`
+  dipanggil.
+- **`app.listen(port, log?)`** memblokir seperti Node: bind dulu (error
+  bind langsung muncul, termasuk port terpakai), cetak `log` bila diisi
+  (string atau fungsi), lalu loop sampai proses berhenti. Karena itu
+  baris setelah `listen` tidak akan jalan.
+- **`http.createServer(listener)`** — listener menangani semua request
+  yang tidak cocok dengan route.
+- Route tidak ada → `404`; path ada tapi method lain → `405`.
+- Body default app = `text/html; charset=utf-8`.
+
+### `app.static(prefix, dir)` — file statis
+
+Melayani file di bawah `dir` pada URL `prefix`. Dicoba setelah route tidak
+cocok; pencarian rekursif ke subfolder, `..`/backslash ditolak, `Content-Type`
+ditentukan dari ekstensi (html, css, js, json, svg, png, jpg, gif, ico, woff,
+woff2, txt). Prefix tanpa trailing slash (`/assets/` = `/assets`). Maksimal
+8 mount per app; tidak ada direktori listing.
+
+```rupa
+app.static("/assets", "public")
+// /assets/style.css → public/style.css
+// /assets/img/logo.png → public/img/logo.png
+```
+
+### `app.notFound(handler)` — 404 kustom
+
+Handler `(req, res)` dipanggil untuk path yang tidak cocok dengan route
+maupun mount statis. Status awal tetap `404`; handler boleh mengisi
+`res.body`, `res.status`, atau `return` string. `app.notFound(null)`
+mengembalikan 404 bawaan.
+
+```rupa
+notFoundPage(req, res) {
+  res.body = "<h1>Tidak ditemukan: " + req.path + "</h1>"
+}
+
+app.notFound(notFoundPage)
+```
+
+### Halaman: `app/main.rp`
+
+```rupa
+// app/main.rp
+import resources as r, render from rupa.view
+
+main() {
+  render(r.id.card, "Hello " + req.path)
+}
+```
+
+`main` tidak perlu di-import dari `serve.rp` — server memanggilnya per
+request. Param `req, res` opsional: `main()`, `main(req)`, atau
+`main(req, res)` semuanya sah; tanpa param, `req` dan `res` tetap
+tersedia sebagai binding halaman. Body halaman diambil dari `res.body`,
+dari string yang di-`return`, atau dari expression statement terakhir
+(`render(...)`). Jadi kode di atas sah walau `main` tidak menulis
+`res.body =` dan tidak bentrok dengan `main(): void` (yang hanya
+melarang `return <nilai>`).
+
+`main()` tetap jalan otomatis untuk eksekusi file biasa
+(`rupa app/main.rp`) selama parameternya kosong.
+
+### Konstanta ala Node
+
+```rupa
+http.METHODS            // ["GET", "HEAD", "POST", ...]
+http.STATUS_CODES       // {"200": "OK", "404": "Not Found", ...}
+http.maxHeaderSize      // batas header request (8192)
+http.validateHeaderName("X-Server")   // true/false
+http.validateHeaderValue("X-Server", "rupa")  // false bila ada CR/LF
+```
+
+`res.setHeader` memakai validasi yang sama: nama header tidak valid atau
+nilai berisi CR/LF ditolak dengan error.
 
 ### Contoh handler lengkap
 

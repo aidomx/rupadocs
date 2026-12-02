@@ -50,14 +50,14 @@ Program:
       Print: String: non-positive
 ```
 
-## If-elseif-else
+## If-else if-else
 
 Source:
 
 ```rupa
 if x > 0 {
     print("positive")
-} elseif x == 0 {
+} else if x == 0 {
     print("zero")
 } else {
     print("negative")

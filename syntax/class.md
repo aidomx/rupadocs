@@ -2,8 +2,8 @@
 
 ## Apa yang bisa ditulis?
 
-Class dideklarasikan **tanpa keyword** — penandanya `: Type` yang merujuk
-struct yang sudah ada:
+Class dideklarasikan dengan penanda `: Type` yang merujuk struct yang
+sudah ada. Keyword `class` **opsional** — kedua bentuk berikut sama:
 
 ```rupa
 MonsterType {}
@@ -11,6 +11,23 @@ MonsterType {}
 Monster: MonsterType {
     construct() {
         this.set(null)
+    }
+}
+
+class Monster: MonsterType {
+    construct() {
+        this.set(null)
+    }
+}
+```
+
+Prefix `pub` membuat class menjadi bagian export surface module (default
+private), dan boleh digabung dengan keyword `class`:
+
+```rupa
+pub class Greeter: void {
+    hello() {
+        return "hi"
     }
 }
 ```
@@ -24,9 +41,10 @@ perlu anotasi tambahan.
 
 ## Apa hasilnya?
 
-`Name: Type {}` menghasilkan deklarasi class: nama class, type yang dirujuk,
-dan body berisi method. Di AST dikenali sebagai node `Class` (terpisah dari
-`Struct`), dan formatter mempertahankan anotasi `: Type` saat round-trip
+`Name: Type {}` (atau `class Name: Type {}`) menghasilkan deklarasi class:
+nama class, type yang dirujuk, dan body berisi method. Di AST dikenali
+sebagai node `Class` (terpisah dari `Struct`), dan formatter
+mempertahankan anotasi `: Type` serta prefix `pub`/`class` saat round-trip
 (`rupa fmt`).
 
 ### Catatan status

@@ -18,6 +18,7 @@ r.id.card.tag     // "div"
 r.id.card.body    // isi elemen
 r.id.card.html    // elemen utuh
 r.id.card.source  // "res/template.rpx"
+r.id.card.children // marker child langsung di dalam html elemen
 ```
 
 Setiap nama marker bersifat **tunggal**: dua `id="@card"` di mana pun di

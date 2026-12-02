@@ -3,7 +3,7 @@
 Modul `string` menyediakan operasi string dalam bentuk fungsi. String juga mendukung akses method langsung seperti `name.upper()`; lihat [String Methods](../../syntax/string.md).
 
 ```rupa
-import string from rupa
+import strings from rupa
 ```
 
 ## Fungsi
@@ -11,14 +11,15 @@ import string from rupa
 ```rupa
 name = " Rupa "
 
-print(string.length(name))
-print(string.upper(name))
-print(string.lower(name))
-print(string.trim(name))
-print(string.contains(name, "up"))
-print(string.startsWith(name, " Ru"))
-print(string.endsWith(name, "pa "))
-print(string.replace(name, "Rupa", "Rupa Language"))
+print(strings.length(name))
+print(strings.upper(name))
+print(strings.lower(name))
+print(strings.trim(name))
+print(strings.contains(name, "up"))
+print(strings.startsWith(name, " Ru"))
+print(strings.endsWith(name, "pa "))
+print(strings.replace(name, "Rupa", "Rupa Language"))
+print(strings.replaceAll("a-b-c", "-", "/"))
 ```
 
 | Fungsi | Parameter | Return |
@@ -30,7 +31,8 @@ print(string.replace(name, "Rupa", "Rupa Language"))
 | `contains(value, search)` | dua string | boolean |
 | `startsWith(value, prefix)` | dua string | boolean |
 | `endsWith(value, suffix)` | dua string | boolean |
-| `replace(value, old, new)` | tiga string | string |
+| `replace(value, old, new)` | tiga string | string — hanya kemunculan pertama |
+| `replaceAll(value, old, new)` | tiga string | string — semua kemunculan |
 
 ## Method langsung
 

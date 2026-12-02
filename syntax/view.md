@@ -63,7 +63,12 @@ r.id.card.body    // isi elemen
 r.id.card.html    // elemen utuh (open + body + close)
 r.id.card.pos     // offset elemen dalam file
 r.id.card.source  // path relatif file sumber ("res/template.rpx")
+r.id.card.children // marker yang berada di dalam elemen ini (langsung)
 ```
+
+`children` memungkinkan komposisi bertingkat: untuk template
+`<div id="@card"><h1 id="@title">Judul</h1></div>`, `r.id.card.children`
+berisi `[r.id.title]` (child langsung, urut posisi).
 
 ### id bersifat tunggal
 
@@ -89,10 +94,42 @@ render(r.id.card, "Halo")
 // <div id="@card">Halo</div>
 ```
 
+### renderAll / renderDocument — banyak slot
+
+`renderAll(el, slots)` merender satu pohon marker sekaligus. `slots`
+berisi nama marker → string; child dirender lebih dulu, lalu body induk
+diganti dari slot bila namanya ada. Object literal maupun `new Object()`
+sama-sama diterima:
+
+```html
+<!-- res/layout.rpx -->
+<html id="@document">
+  <head><title id="@title">Rupa</title></head>
+  <body><main id="@page"></main></body>
+</html>
+```
+
+```rupa
+import resources as r, renderDocument from rupa.view
+
+main() {
+  slots = { title: "Beranda", page: "<h1>Halo</h1>" }
+  return renderDocument(r.id.document, slots)
+}
+```
+
+`renderAll` mengembalikan elemen `<html>` saja; `renderDocument`
+menambahkan `<!doctype html>` di depan sehingga hasilnya siap dikirim
+sebagai respons. Marker di luar elemen yang dirender (mis. `</html>`)
+tetap ikut karena seluruh dokumen berada di dalam elemen `@document`.
+
 ### Dev server (rupa go dev)
 
 Dengan `serve.rp` di root project, `rupa go dev` menjalankan dev server
-dengan hot reload. `handle(method, path)` menyuplai respons tiap request:
+dengan hot reload. `handle(method, path)` menyuplai respons tiap request.
+Fungsi ini opsional: tanpa `handle`, server tetap jalan dan membalas teks
+`rupa` (perilaku dev server default), jadi `serve.rp` bisa dipakai hanya
+untuk kustomisasi lain seperti import dan inisialisasi.
 
 ```rupa
 // serve.rp
@@ -115,6 +152,80 @@ $ rupa go dev
 serve: http://127.0.0.1:8000 (dev server — serve.rp)
 serve: hot reload aktif — Ctrl+C untuk berhenti
 ```
+
+**Port sendiri.** Binding `port` di `serve.rp` menang atas
+`.spec.settings.port` (dan default 8000):
+
+```rupa
+// serve.rp
+port = 3000
+
+handle(method, path) {
+  return "Hello " + path
+}
+```
+
+Mengubah `port` saat dev server berjalan ikut diterapkan lewat rebind saat
+hot reload, bukan cuma dianggap perubahan file biasa.
+
+**Routing halaman otomatis.** Gaya app (`http.createServer`) membuat
+`serve.rp` cukup jadi peta route; halaman dilayani dari `app/`:
+
+```rupa
+// serve.rp
+import http, spec from rupa
+
+app = http.createServer()
+app.get('/', _)          // app/main.rp
+app.get('/card', _)      // app/card.rp (atau app/card/main.rp)
+app.listen(spec.settings.port)
+```
+
+```rupa
+// app/main.rp
+import resources as r, render from rupa.view
+
+main() {
+  render(r.id.card, "Hello dari " + req.path)
+}
+```
+
+`main` dipanggil server tiap request; tidak perlu import dari
+`serve.rp`. Param `req, res` opsional (tanpa param, keduanya tetap
+tersedia sebagai binding halaman). Body diambil dari `res.body`, string
+hasil `return`, atau expression statement terakhir — `render(...)` cukup
+ditulis sebagai statement, tidak perlu dibungkus `res.body =`.
+
+Route berparameter memakai `:nama` dan nilainya ada di `req.params`:
+
+```rupa
+app.get('/card/:id', (req, res) => {
+  res.body = "card " + req.params.id
+})
+``` `app.listen` memblokir setelah bind — log siap bisa jadi
+argumen ke-2: `app.listen(8000, "Server run on ...")`. Karena listen
+memblokir, runner `rupa go dev` tidak membuka port lain: halaman dan port
+sepenuhnya milik `serve.rp`. Runner tetap memantau `hot.list` lalu
+menjalankan ulang `serve.rp` saat file berubah.
+
+**Ambil alih server.** Tanpa `handle`, `serve.rp` boleh memutar server-nya
+sendiri. Runner lalu tidak membuka listener sama sekali:
+
+```rupa
+// serve.rp — loop milik serve.rp, runner tidak bind
+import http from rupa
+
+own(req, res) {
+  res.body = "dari serve.rp: " + req.path
+}
+
+http.server(3000, own)
+```
+
+Untuk loop manual, pakai `net.listen(...)` + `net.accept(...)`; selama loop
+itu berjalan, blok `rupa go dev` ikut menahan proses sehingga runner tidak
+pernah membuka port 8000. Di mode ambil-alih runner memantau `hot.list`
+dan me-reload `serve.rp` (server lama dihentikan, lalu re-bind).
 
 Di luar `rupa go` (mis. eksekusi file langsung), `spec.root` tidak ada —
 auto-scan tidak jalan dan `r.id` tetap object kosong. Guard yang tepat:
