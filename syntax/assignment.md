@@ -95,3 +95,27 @@ print(pesan)        // Halo, Rupa!
 
 Operator di **awal** baris berikutnya bukan bentuk lanjutan yang sah —
 letakkan operator di akhir baris sebelumnya.
+
+## Literal multi-baris sebagai argumen
+
+Object (`{...}`) dan array (`[...]`) boleh ditulis multi-baris dan
+langsung menjadi argumen call, termasuk di dalam `return`, rantai call
+bersarang, method call, dan body `:` satu baris:
+
+```rupa
+main() {
+  renderPage("landing", {
+    features: data.features,
+    steps: data.steps
+  })
+}
+
+build() {
+  return renderPage("docs", {
+    modules: data.modules
+  })
+}
+```
+
+Batas statement diperluas sampai delimiter (`(`, `[`, `{`) tertutup, jadi
+properti di baris berikutnya tidak dibaca sebagai statement terpisah.
