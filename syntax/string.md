@@ -38,11 +38,13 @@ Memecah string berdasarkan separator menjadi array:
 
 ### indexOf
 
-Posisi pertama substring, atau `-1` jika tidak ditemukan:
+Posisi pertama substring, atau `-1` jika tidak ditemukan. Offset awal
+opsional (`indexOf(sub, start?)`) untuk melanjutkan pencarian:
 
 ```rupa
-"hello".indexOf("lo")   // 3
-"hello".indexOf("z")    // -1
+"hello".indexOf("lo")       // 3
+"hello".indexOf("z")        // -1
+"a,b,c".indexOf(",", 2)     // 3
 ```
 
 ### slice

@@ -20,6 +20,7 @@ print(strings.startsWith(name, " Ru"))
 print(strings.endsWith(name, "pa "))
 print(strings.replace(name, "Rupa", "Rupa Language"))
 print(strings.replaceAll("a-b-c", "-", "/"))
+print(strings.join(["a", "b", "c"], ", "))
 ```
 
 | Fungsi | Parameter | Return |
@@ -33,6 +34,8 @@ print(strings.replaceAll("a-b-c", "-", "/"))
 | `endsWith(value, suffix)` | dua string | boolean |
 | `replace(value, old, new)` | tiga string | string — hanya kemunculan pertama |
 | `replaceAll(value, old, new)` | tiga string | string — semua kemunculan |
+| `join(list, sep)` | array string + separator | string — satu alokasi |
+| `indexOf(value, search, start?)` | string + offset opsional | number — `-1` bila tidak ada |
 
 ## Method langsung
 

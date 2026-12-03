@@ -2,7 +2,8 @@
 
 Modul `view` adalah view engine bawaan Rupa: template HTML murni dengan
 marker `id="@name"`, dipindai otomatis, dan dirender tanpa file template
-pernah ditulis ulang.
+pernah ditulis ulang. Render dan parse dijalankan modul native `rupa.view2`
+di balik API `rupa.view` yang sama; buffer antara tidak menumpuk arena GC.
 
 ```rupa
 import resources as r, render from rupa.view
