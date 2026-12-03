@@ -3,7 +3,7 @@
 Modul `view` menyediakan view engine: pemindaian marker `id="@name"` pada
 template `.rpx` di folder `res/`, dan render konten ke elemen. API publiknya
 tetap `rupa.view`; hot path render/parse dijalankan modul native
-`rupa.view2`, sementara wrapper `rupamod/view` mengurus pemindaian file dan
+`rupa.rpx`, sementara wrapper `rupamod/view` mengurus pemindaian file dan
 `r.id`/`r.file`/`r.find`. Buffer antara memakai `malloc`/`free`, jadi render
 berulang tidak menumpuk arena GC.
 
