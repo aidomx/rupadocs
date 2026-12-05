@@ -29,7 +29,9 @@ module di `src/stdlib/` (mis. `os`, `io`, `thread`).
 | [crypto](crypto.md)     | `import crypto from rupa`                      | hash (sha256, md5), hmac, random                                      |
 | [net](net.md)           | `import net from rupa`                         | TCP client/server                                                     |
 | [sys](sys.md)           | `import sys from rupa`                         | env, cwd, platform, arch, path utilities                              |
-| [fs](fs.md)             | `import fs from rupa`                          | read, write, append, exists, isDir                                    |
+| [process](process.md)   | `import process from rupa`                     | version, platform, arch, pid, args, cwd, env, memoryUsage, uptime, exit |
+| [perf](perf.md)         | `import perf from rupa`                        | now, elapsed (pengukuran waktu monotonic)                             |
+| [fs](fs.md)             | `import fs from rupa`                          | read, write, append, exists, isDir, open/openMode + handle (`f.read()`), readLine |
 | [database](database.md) | `import database from rupa`                    | penyedia koneksi driver (nosql, mariadb, psql, mysql, sqlite)         |
 | [view](view.md)         | `import resources as r, render from rupa.view` | view engine: marker `id="@name"` auto-scan dari `res/`, render elemen |
 

@@ -93,3 +93,68 @@ Element yang tidak sesuai type akan menghasilkan error:
 ```rupa
 numbers: number[] = [1, "a"] // error
 ```
+
+## Kontrak type bersifat permanen
+
+Setelah name dideklarasikan dengan type, **semua** assignment berikutnya
+— dengan atau tanpa annotation — divalidasi terhadap type itu:
+
+```rupa
+x: number = 1
+x = 2        // ok
+x = "dua"    // TypeError: expected 'number', got 'string'
+```
+
+Deklarasi tanpa value juga mengikat type, jadi nilainya bisa diisi
+kemudian:
+
+```rupa
+x: number
+x = 2        // ok
+```
+
+Bila deklarasi awal gagal, type tetap tercatat dan assignment
+berikutnya tetap dicek — tidak berubah menjadi variable tanpa type.
+
+Pada file (`rupa file.rp`), pelanggaran type menghentikan program dengan
+exit code `1`. Pada stdin (`rupa -`), `-e`, dan REPL, error dilaporkan ke
+stderr tetapi eksekusi lanjut.
+
+## Tipe FILE
+
+`FILE` adalah type untuk **handle file** dari [`fs.open`](../modules/syntax/fs.md)
+/ `fs.openMode`, bukan untuk path atau isi file. Kontraknya ketat:
+
+```rupa
+import fs from rupa
+
+fh: FILE = fs.open("data.txt")     // ok
+println(fs.readLine(fh))
+fs.close(fh)
+```
+
+Nilai yang sah hanya handle (object bertag `__file` berisi pointer bukan
+0). Nilai lain ditolak:
+
+```rupa
+ws: FILE = fs.read("data.txt")  // TypeError: expected 'FILE', got 'string'
+ws: FILE = 1                    // TypeError: expected 'FILE', got 'number'
+```
+
+Reassignment juga mengikuti kontrak yang sama; nilai lama
+dipertahankan bila nilai baru bukan handle:
+
+```rupa
+fh: FILE = fs.open("a.txt")
+fh = 1                          // TypeError — fh tetap handle
+fh = fs.open("b.txt")           // ok
+```
+
+Deklarasi tanpa value tetap boleh, lalu diisi handle:
+
+```rupa
+fh: FILE
+fh = fs.open("a.txt")
+```
+
+Ringkas: `FILE` = handle yang wajib ditutup; path tetap string biasa.

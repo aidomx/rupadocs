@@ -12,6 +12,7 @@ import strings from rupa
 name = " Rupa "
 
 print(strings.length(name))
+print(strings.charCount(name))
 print(strings.upper(name))
 print(strings.lower(name))
 print(strings.trim(name))
@@ -25,7 +26,8 @@ print(strings.join(["a", "b", "c"], ", "))
 
 | Fungsi | Parameter | Return |
 |---|---|---|
-| `length(value)` | string | number |
+| `length(value)` | string | number — jumlah **byte** |
+| `charCount(value)` | string | number — jumlah **karakter** (UTF-8) |
 | `upper(value)` | string | string |
 | `lower(value)` | string | string |
 | `trim(value)` | string | string |
@@ -36,6 +38,21 @@ print(strings.join(["a", "b", "c"], ", "))
 | `replaceAll(value, old, new)` | tiga string | string — semua kemunculan |
 | `join(list, sep)` | array string + separator | string — satu alokasi |
 | `indexOf(value, search, start?)` | string + offset opsional | number — `-1` bila tidak ada |
+
+## Byte vs karakter
+
+`strings.length` dan `.length` menghitung **byte**; `strings.charCount`
+menghitung **karakter** (code point UTF-8). Untuk teks ASCII hasilnya
+sama; untuk teks multibyte berbeda:
+
+```rupa
+s = "a—b"
+println(s.length)             // 5 (byte: em dash = 3 byte)
+println(strings.charCount(s)) // 3 (a, —, b)
+```
+
+Pakai `charCount` saat membandingkan panjang teks dengan runtime lain
+(mis. `String.length` JavaScript), atau saat menghitung kolom teks.
 
 ## Method langsung
 

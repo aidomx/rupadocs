@@ -120,6 +120,8 @@ export default defineConfig({
             { text: 'Crypto', link: '/modules/syntax/crypto' },
             { text: 'Net', link: '/modules/syntax/net' },
             { text: 'Sys', link: '/modules/syntax/sys' },
+            { text: 'Process', link: '/modules/syntax/process' },
+            { text: 'Perf', link: '/modules/syntax/perf' },
             { text: 'Fs', link: '/modules/syntax/fs' },
             { text: 'Database', link: '/modules/syntax/database' },
             { text: 'View', link: '/modules/syntax/view' }
