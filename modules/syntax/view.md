@@ -29,6 +29,31 @@ Nama marker boleh berulang; `r.id`/`r.find` memakai kemunculan
 `r.file(path)` (nama seperti `@root` boleh berulang antar komponen), dan
 `r.parse(html)` memindai potongan HTML langsung.
 
+## Referensi gambar — `@image#nama`
+
+Di dalam `.rpx`, `@image#nama` diterjemahkan menjadi `/images/nama`.
+Sumbernya **selalu** `res/images/nama`, bukan relatif terhadap file yang
+memuatnya:
+
+```html
+<!-- res/components/layout.rpx -->
+<image src="@image#rupa_logo.webp" alt="rupa logo" />
+```
+
+```html
+<!-- hasil render -->
+<image src="/images/rupa_logo.webp" alt="rupa logo" />
+```
+
+Agar bisa diakses browser, pasang folder gambar sebagai aset statis:
+
+```rupa
+// serve.rp
+app.static("/images", "res/images")
+```
+
+`renderHtml()` juga menerjemahkan `@image#nama` dengan aturan yang sama.
+
 ## render — suntik konten
 
 ```rupa

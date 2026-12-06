@@ -108,7 +108,7 @@ app.listen(spec.settings.port,
 
 Melayani file di bawah `dir` pada URL `prefix`. Dicoba setelah route tidak
 cocok; pencarian rekursif ke subfolder, `..`/backslash ditolak, `Content-Type`
-ditentukan dari ekstensi (html, css, js, json, svg, png, jpg, gif, ico, woff,
+ditentukan dari ekstensi (html, css, js, json, svg, png, jpg, gif, ico, webp, woff,
 woff2, txt). Prefix tanpa trailing slash (`/assets/` = `/assets`). Maksimal
 8 mount per app; tidak ada direktori listing.
 
