@@ -38,7 +38,10 @@ server = http.server(8080, handler)
 - `req.method` — HTTP method (GET, POST, dll)
 - `req.path` — URL path
 - `req.headers` — raw headers string
-- `req.body` — request body
+- `req.body` — request body mentah
+- `req.form` — object field form (`application/x-www-form-urlencoded`
+  sudah di-decode: `+` → spasi, `%XX` → byte). Kosong bila body bukan
+  form, mis. JSON. Tidak berlaku untuk multipart.
 - `req.params` — parameter route `:nama` (object string; kosong bila tidak ada)
 
 Handler boleh `return` string sebagai body selama `res.body` kosong, dan
@@ -150,8 +153,55 @@ dari string yang di-`return`, atau dari expression statement terakhir
 `res.body =` dan tidak bentrok dengan `main(): void` (yang hanya
 melarang `return <nilai>`).
 
+`app/main.rp` juga boleh berisi `class main` dengan `construct()`.
+Runner memanggil `construct()` per request; `this` = instance dan
+`req`/`res` tersedia seperti pada function main. Return string dari
+`construct()` menjadi body halaman.
+
 `main()` tetap jalan otomatis untuk eksekusi file biasa
 (`rupa app/main.rp`) selama parameternya kosong.
+
+### Form: `app.post("/")` + `req.form`
+
+Daftarkan method POST ke halaman yang sama, lalu bedakan lewat
+`req.method`. `req.form` sudah berisi field urlencoded yang di-decode:
+
+```rupa
+// serve.rp
+app.get("/")
+app.post("/")   // POST ke "/" juga menjalankan app/main.rp
+```
+
+```rupa
+// app/main.rp
+import resources as r, render, renderHtml from rupa.view
+
+FormData {
+  name: string
+  message: string
+}
+
+pub class main: FormData {
+  construct() {
+    if req.method == "POST" {
+      this.set({ name: req.form.name, message: req.form.message })
+      return render(r.id.root, renderHtml("<p>Halo {{name}}</p>", {
+        name: this.get("name")
+      }))
+    }
+    return render(r.id.root, "<form method=\"POST\"><input name=\"name\"></form>")
+  }
+}
+```
+
+`req.form` kosong pada GET (tidak ada body). Body JSON tetap di
+`req.body` mentah; `req.form` hanya mengurai
+`application/x-www-form-urlencoded`, bukan `multipart/form-data`.
+
+Catatan: string literal Rupa melakukan interpolasi `{...}`, jadi template
+`{{name}}` untuk `renderHtml` harus dirakit dari potongan brace
+(`o = "{"`, `c = "}"`) atau di-escape (`\{\{name\}\}`) — menulis
+`"<p>Halo {{name}}</p>"` langsung akan dievaluasi sebagai ekspresi.
 
 ### Konstanta ala Node
 

@@ -24,6 +24,24 @@ Aturan auto-run:
   tambahan — main jalan tepat sekali.
 - Bentuk parameter lain bukan entry point otomatis; ia hanya fungsi biasa.
 
+### `main` sebagai class
+
+Entry point juga boleh berupa class bernama `main`:
+
+```rupa
+pub class main: void {
+  construct() {
+    print("Hello from class main")
+  }
+}
+```
+
+Runner memanggil `construct()` sebagai entry — setara `main()` function.
+Pada halaman `rupa go`, `construct()` dipanggil per request dan nilai
+string yang di-`return` menjadi body halaman; pada script, dipanggil
+sekali di akhir program. Pilih salah satu bentuk, jangan mendeklarasikan
+function dan class `main` sekaligus.
+
 ## Argumen program
 
 ```bash

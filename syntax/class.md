@@ -54,12 +54,17 @@ Fitur dalam pengembangan. Yang sudah aktif:
 - Parsing `Name: Type {}` → node Class (interpreter + IR).
 - Registrasi type + layout field sejajar struct.
 - Method di body dikenali sebagai function declaration.
-- `construct()` dijalankan otomatis saat deklarasi (sifat sementara untuk
-  debugging, karena `rupa go` belum aktif).
+- `construct()` dijalankan otomatis saat deklarasi untuk class biasa
+  (sifat sementara untuk debugging).
+- `class main` didukung sebagai entry point, setara `main()` function.
+  Untuk class bernama `main`, auto-construct saat deklarasi dilewati;
+  runner yang memanggil `construct()` — page runner per request (dengan
+  `this` = instance dan `req`/`res` opsional), script runner sekali di
+  akhir program.
 
-Yang belum aktif: `this`/closure di runtime, `super` dispatch, `@created`,
+Yang belum aktif: closure penuh di method, `super` dispatch, `@created`,
 `@input`. Nama constructor ditetapkan `construct()`.
 
-Rencana entry point: class **bukan** entry point script mode — nanti
-`rupa <file.rp>` menolak auto-run class-main; menjalankannya adalah peran
-`rupa go` (design `rupa_go.txt`: runner class, prioritas target web).
+Entry point: `main` boleh function atau class. Pada `rupa go`, halaman
+`app/main.rp` boleh berisi `main()` atau `class main { construct() }`;
+keduanya dipanggil per request dan return string-nya menjadi body halaman.

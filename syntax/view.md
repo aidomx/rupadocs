@@ -273,6 +273,11 @@ tersedia sebagai binding halaman). Body diambil dari `res.body`, string
 hasil `return`, atau expression statement terakhir — `render(...)` cukup
 ditulis sebagai statement, tidak perlu dibungkus `res.body =`.
 
+Halaman `app/main.rp` boleh memakai function `main()` atau `class main`
+dengan `construct()`. Keduanya dipanggil per request; pada class,
+`construct()` menerima `this` = instance dan boleh memakai `req`/`res`
+seperti function main.
+
 Route berparameter memakai `:nama` dan nilainya ada di `req.params`:
 
 ```rupa
