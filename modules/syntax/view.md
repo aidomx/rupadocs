@@ -66,6 +66,36 @@ html = renderAll(r.id.list, {
 langsung (tanpa file `.rpx`). `<include src="...">` diperluas relatif ke
 `res/` sebelum scan.
 
+## style — style.rpx → CSS
+
+`style.buildCss(source)` menerjemahkan isi `styles/style.rpx` menjadi teks
+CSS. Sumbernya tetap satu file; CSS hasil build ditulis ke `public/` dan
+disajikan sebagai aset statis.
+
+```rupa
+// serve.rp
+import fs from rupa
+import style from rupa.view
+
+css = style.buildCss(fs.read("styles/style.rpx"))
+fs.write("public/style.css", css)
+```
+
+Aturan terjemahan:
+
+| Sumber `style.rpx` | Hasil CSS |
+|---|---|
+| `<style name="AppTheme">` | `:root` |
+| `<style name="Title">` | `.Title` |
+| `<item name="maxWidth">` | `max-width` |
+| `textSize` / `textColor` | `font-size` / `color` |
+| `textStyle` | `font-weight` (`italic` → `font-style`) |
+| `fontFamily` / `rootColor` | `font-family` / `--root-color` |
+| hex tanpa `#`, mis. `0f172a` | `#0f172a` |
+
+`*.rpx` adalah view: tulis di `res/` (template) atau `styles/` (style),
+bukan di `app/` yang hanya berisi logic.
+
 ## Contoh end-to-end
 
 ```text
