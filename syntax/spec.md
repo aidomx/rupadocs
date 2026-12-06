@@ -73,13 +73,13 @@ tidak sengaja ter-upload.
 ```text
 hot.reload: true            # default true
 hot.list: [
-  "app",                    # direktori → dipantau rekursif untuk *.rp
+  "app",                    # direktori → dipantau rekursif untuk *.rp/*.rpx
   "serve.rp"                # file → dipantau langsung
 ]
 ```
 
 `hot.reload: false` mematikan polling. `hot.list` berisi path relatif
-`root:`; direktori dipindai rekursif dan hanya file `.rp` yang dihitung,
+`root:`; direktori dipindai rekursif dan hanya file `.rp`/`.rpx` yang dihitung,
 file eksplisit dipantau langsung. Kosong/tidak diisi = default:
 `serve.rp` + entry `app/main.rp`. Path yang tidak ditemukan diabaikan
 tanpa menggagalkan `rupa go dev`.
