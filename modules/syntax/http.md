@@ -95,6 +95,38 @@ app.listen(spec.settings.port,
   `app/card.rp` lalu `app/card/main.rp`. Halaman dijalankan per request
   (simpan file = request berikutnya pakai versi baru) lalu `main`
   dipanggil.
+- **Handler string — controller:** string merujuk file di `app/`.
+  `app.get('/login', 'Login')` menjalankan `app/login.rp` (function
+  `main`, atau `class main.construct`). `app.post('/login',
+  'Login.handlerSubmit')` memanggil `handlerSubmit` pada object `main`
+  atau fungsi top-level dengan nama itu. Nama modul memakai huruf pertama
+  lowercase (`Login` → `app/login.rp`), dengan fallback `app/Login.rp`
+  dan `app/login/main.rp`; path eksplisit (`'app/login.rp'`) juga
+  diterima. Handler yang tidak ada di file → `500`.
+
+  ```rupa
+  // serve.rp
+  app.get("/login", "Login")
+  app.post("/login", "Login.handlerSubmit")
+  ```
+
+  ```rupa
+  // app/login.rp
+  pub class main {
+    construct() {                 // GET /login
+      return renderAll(resources.id.root, {
+        content: resources.id.loginForm.html
+      })
+    }
+
+    handlerSubmit() {             // POST /login
+      result = renderAll(resources.id.loginResult, {
+        name: req.form.name
+      })
+      return renderAll(resources.id.root, { content: result })
+    }
+  }
+  ```
 - **`app.listen(port, log?)`** memblokir seperti Node: bind dulu (error
   bind langsung muncul, termasuk port terpakai), cetak `log` bila diisi
   (string atau fungsi), lalu loop sampai proses berhenti. Karena itu
