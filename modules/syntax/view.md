@@ -129,10 +129,13 @@ Setiap baris `key = value` diterjemahkan otomatis; hasilnya tersedia sebagai
 
 ```rupa
 # res/meta.rpx
-content = "UTF-8"
-view = { "content": "width=device-width, initial-scale=1" }
+charset = "UTF-8"
+viewport = {
+  width: "device-width",
+  initialScale: 1
+}
 description = "Contoh aplikasi Rupa."
-theme-color = "#2563eb"
+themeColor = "#2563eb"
 ```
 
 ```html
@@ -148,13 +151,18 @@ Aturan terjemahan:
 | Sumber | Hasil |
 |---|---|
 | `content = "..."` / `charset = "..."` | `<meta charset="...">` |
-| `view = ...` / `viewport = ...` | `<meta name="viewport" content="...">` |
+| `viewport = "..."` / `view = "..."` | `<meta name="viewport" content="...">` |
+| `viewport = { width: ..., initialScale: ... }` | `<meta name="viewport" content="width=..., initial-scale=...">` |
 | `key = "..."` lain | `<meta name="key" content="...">` |
-| `key = { ... }` | atribut dari pasangan di dalam object |
+| `key = { ... }` dengan `name`/`property`/`httpEquiv` | atribut dari pasangan object |
 
-Nilai object boleh memakai key/kutip tanpa kutip (`content`, `"content"`),
-dan `httpEquiv` dipetakan ke `http-equiv`. Baris diawali `#` atau `//`
-adalah komentar. Object boleh multi-baris selama kurung kurawal seimbang.
+Nilai object boleh memakai key/kutip tanpa kutip (`content`, `"content"`).
+Key camelCase otomatis menjadi kebab-case (`themeColor` → `theme-color`,
+`initialScale` → `initial-scale`, `httpEquiv` → `http-equiv`). Object
+`viewport` tanpa `content` merangkai pasangannya menjadi content; bila
+`content`/`name` ditulis eksplisit, object diperlakukan sebagai atribut.
+Baris diawali `#` atau `//` adalah komentar. Object boleh multi-baris
+selama kurung kurawal seimbang.
 
 Slot `meta` otomatis disuntikkan oleh `renderAll`, `renderDocument`, dan
 `renderHtml` kecuali pemanggil sudah menyediakannya sendiri. Cukup letakkan
