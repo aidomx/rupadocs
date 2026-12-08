@@ -121,6 +121,63 @@ Aturan terjemahan:
 `*.rpx` adalah view: tulis di `res/` (template) atau `styles/` (style),
 bukan di `app/` yang hanya berisi logic.
 
+## meta — `res/meta.rpx` → `<meta>`
+
+`res/meta.rpx` mendefinisikan tag `<meta>` global dengan sintaks assignment.
+Setiap baris `key = value` diterjemahkan otomatis; hasilnya tersedia sebagai
+`resources.meta` (string HTML berisi tag `<meta>` dipisah baris baru).
+
+```rupa
+# res/meta.rpx
+content = "UTF-8"
+view = { "content": "width=device-width, initial-scale=1" }
+description = "Contoh aplikasi Rupa."
+theme-color = "#2563eb"
+```
+
+```html
+<!-- resources.meta -->
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Contoh aplikasi Rupa.">
+<meta name="theme-color" content="#2563eb">
+```
+
+Aturan terjemahan:
+
+| Sumber | Hasil |
+|---|---|
+| `content = "..."` / `charset = "..."` | `<meta charset="...">` |
+| `view = ...` / `viewport = ...` | `<meta name="viewport" content="...">` |
+| `key = "..."` lain | `<meta name="key" content="...">` |
+| `key = { ... }` | atribut dari pasangan di dalam object |
+
+Nilai object boleh memakai key/kutip tanpa kutip (`content`, `"content"`),
+dan `httpEquiv` dipetakan ke `http-equiv`. Baris diawali `#` atau `//`
+adalah komentar. Object boleh multi-baris selama kurung kurawal seimbang.
+
+Slot `meta` otomatis disuntikkan oleh `renderAll`, `renderDocument`, dan
+`renderHtml` kecuali pemanggil sudah menyediakannya sendiri. Cukup letakkan
+`{{{meta}}}` (HTML mentah) di template:
+
+```html
+<!-- res/components/layout.rpx -->
+<layout id="@root">
+  {{{meta}}}
+  <link rel="stylesheet" href="/styles/global.css">
+  <main id="@content"></main>
+</layout>
+```
+
+Translatornya juga diekspor sebagai `meta.build(source)` untuk dipakai
+langsung pada string:
+
+```rupa
+import meta from rupa.view
+print(meta.build("view = \{ content: device-width \}\n"))
+// <meta name="viewport" content="device-width">
+```
+
 ## Contoh end-to-end
 
 ```text
