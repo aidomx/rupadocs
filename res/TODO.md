@@ -142,9 +142,10 @@ Bracket pair matching pada indentasi nested (lihat
   IR; interpreter AST tetap tersedia sebagai fallback.
 - Codegen C (`core/src/compiler/codegen/c.c`): `rupa <file.rp> -o <bin>`
   meng-emit C lalu mengompilasinya menjadi binary.
-- `rupa go build` menjalankan `build.rp` di root project bila ada —
-  emisi (mis. `dist/` statis) milik script tersebut. Tanpa `build.rp`,
-  entry `app/main.rp` dijalankan sekali.
+- `rupa go build` meng-emit situs statis otomatis dari route `serve.rp`
+  (app-style): route di-crawl dari `/`, HTML ditulis sebagai
+  `<path>/index.html`, aset ikut, `404.html` dari `app.notFound()`. Tujuan
+  diatur `build: "{root}/dist"` di `.spec`; `build.rp` hanya escape hatch.
 
 ### 🔨 Dalam Pengembangan
 
@@ -178,7 +179,8 @@ Rincian: `rupa help test`.
 
 Dokumentasi ditulis sebagai markdown di `rupadocs/res/` dan dirender
 Rupa sendiri (`view.engine: markdown`), lalu di-emit statis lewat
-`rupa go build` (`rupadocs/build.rp`). Struktur navigasi dibentuk dari
+`rupa go build` yang meng-crawl route `rupadocs/serve.rp`. Struktur
+navigasi dibentuk dari
 `resources.pages`; semua halaman syntax, grammar, dan modul (syntax +
 grammar) sudah tersedia, termasuk `html`, `markdown`, `process`, `perf`,
 `fs`, `view`, dan `collections`.

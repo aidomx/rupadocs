@@ -46,7 +46,7 @@ project standar:
 app/           logika (entry main.rp)
 res/           view (.rpx) — dipindai otomatis
 serve.rp       dev server (opsional, untuk rupa go dev)
-build.rp       emisi statis (opsional, untuk rupa go build)
+dist/          hasil emisi statis (rupa go build)
 ```
 
 Untuk dokumentasi berbasis markdown, set `view.engine: markdown` di
@@ -317,22 +317,32 @@ dan me-reload `serve.rp` (server lama dihentikan, lalu re-bind).
 
 ### Build statis (rupa go build)
 
-`rupa go build` menjalankan `build.rp` di root project bila ada. Script
-itu pemilik emisi — runner hanya menyediakan modul `spec`; menulis
-`dist/`, menyalin aset, sampai memanggil `resources.page()` untuk
-halaman markdown semuanya dilakukan `build.rp`:
+`rupa go build` menghasilkan situs statis dari `serve.rp` yang sama —
+tanpa `build.rp`. Runner menjalankan `serve.rp` tanpa membuka listener,
+lalu meng-crawl route app dari `/`:
+
+- HTML ditulis sebagai `<path>/index.html` (clean URL).
+- Aset dari `<link>` / `<script>` / `<img>` ikut ditulis apa adanya.
+- URL absolut same-origin (`href="/..."`, `src="/..."`) diubah menjadi
+  relatif, jadi hasilnya jalan di akar domain maupun subpath.
+- `app.notFound(...)` ditulis ke `404.html`.
+
+Tujuan emisi diatur dari `.spec`:
 
 ```rupa
-// build.rp — emisi statis
-import fs, spec from rupa
-
-root = spec.root
-fs.mkdir(root + "/dist/styles")
-fs.copy(root + "/styles/global.css", root + "/dist/styles/global.css")
-fs.write(root + "/dist/index.html", "<!DOCTYPE html>\n<html>...</html>")
+build: "{root}/dist"
 ```
 
-Tanpa `build.rp`, entry `app/main.rp` dijalankan sekali seperti sebelumnya.
+Bentuk map dipakai bila `404.html` butuh base absolut untuk subpath:
+
+```rupa
+build: { dest: "{root}/dist", base: "/rupadocs/" }
+```
+
+`base` juga bisa dibaca dari env `DOCS_BASE`. Route non-app (serve.rp
+dengan `handle(method, path)` atau tanpa `app.get`) tidak bisa di-crawl;
+runner lalu jatuh ke `build.rp` bila ada, atau menjalankan entry sekali.
+
 Mode dev/build dan `spec` dijelaskan di
 [Spec](spec.md#mode-dev--build-rupa-go).
 

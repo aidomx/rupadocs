@@ -16,9 +16,10 @@ Dari folder `rupadocs/`:
 ```
 
 `rupa go dev` menjalankan `serve.rp` (server dinamis dengan hot reload)
-dan `rupa go build` menjalankan `build.rp` (emisi statis untuk GitHub
-Pages). Keduanya membaca konfigurasi `.spec` dan memakai compiler Rupa
-dari repo utama, jadi build Rupa (`satria -w -j4`) harus sudah dijalankan.
+dan `rupa go build` meng-crawl route `serve.rp` yang sama untuk emisi
+statis (tanpa `build.rp`) ke `dist/`. Keduanya membaca konfigurasi
+`.spec` dan memakai compiler Rupa dari repo utama, jadi build Rupa
+(`satria -w -j4`) harus sudah dijalankan.
 
 Dokumentasi dipisahkan berdasarkan tujuan agar syntax, grammar, struktur
 proyek, dan cara kontribusi tidak tercampur dalam satu dokumen.
@@ -82,9 +83,8 @@ diimplementasikan hanya karena dokumentasinya sudah tersedia.
 
 ```text
 rupadocs/
-├── .spec                # root, view.engine: markdown, hot.list
-├── serve.rp             # dev server (`rupa go dev`)
-├── build.rp             # emisi statis (`rupa go build`)
+├── .spec                # root, view.engine, build, hot.list
+├── serve.rp             # dev server + route (`rupa go dev`)
 ├── app/main.rp          # data + alur halaman (tanpa markup)
 ├── res/
 │   ├── index.md         # beranda (markdown)

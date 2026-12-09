@@ -64,9 +64,8 @@ rupa/
 │   └── rupa_modules.tar         # arsip modul Rupa, di-embed ke bade
 │
 ├── rupadocs/                    # situs dokumentasi (submodule)
-│   ├── .spec                    # root, view.engine, hot.list
-│   ├── serve.rp                 # dev server (`rupa go dev`)
-│   ├── build.rp                 # emisi statis (`rupa go build`)
+│   ├── .spec                    # root, view.engine, build, hot.list
+│   ├── serve.rp                 # dev server + route (`rupa go dev`)
 │   ├── app/main.rp              # data + alur halaman (tanpa markup)
 │   ├── res/                     # *.md (dokumen) + components/*.rpx
 │   ├── styles/global.css
@@ -105,7 +104,7 @@ rupa/
      │  rupa go (project) │    │   Eksekusi program   │
      │  .spec → spec,     │    │  (file / stdin /     │
      │  serve.rp,         │    │   halaman app/)      │
-     │  build.rp, page    │    └──────────┬───────────┘
+     │  build, page       │    └──────────┬───────────┘
      └────────────────────┘               │
                                           ▼
                               ┌──────────────────────┐

@@ -103,6 +103,26 @@ lewat `resources.pages` / `resources.page()` (lihat
 Nilai lain diperlakukan seperti default; mengubahnya butuh restart
 `rupa go dev`.
 
+### build — emisi statis `rupa go build`
+
+```rupa
+build: "{root}/dist"   # default
+```
+
+Folder tujuan emisi statis. `rupa go build` menjalankan `serve.rp` tanpa
+membuka listener, lalu meng-crawl route app-nya — `build.rp` tidak
+diperlukan. `{root}` diganti akar project; path relatif lain dihitung
+dari akar project juga.
+
+Bentuk map dipakai bila situs dilayani di subpath (mis. GitHub Pages
+project site) dan `404.html` butuh base absolut:
+
+```rupa
+build: { dest: "{root}/dist", base: "/rupadocs/" }
+```
+
+`base` juga dibaca dari env `DOCS_BASE` bila tidak ditulis di `.spec`.
+
 ### alias_paths — alias import per-project
 
 ```rupa
@@ -166,6 +186,8 @@ import spec from rupa
 print(spec.root)          // path absolut root project saat rupa go
 print(spec.view.engine)   // "rpx" / "markdown"
 print(spec.viewEngine)    // bentuk datar, nilai yang sama
+print(spec.build.dest)    // folder tujuan emisi statis (absolut)
+print(spec.build.base)    // prefix 404, mis. "/rupadocs/" atau "/"
 ```
 
 Di luar `rupa go`, `spec.root` bernilai `null`. `print(spec)` ditolak
@@ -177,13 +199,20 @@ boleh — akses boleh, tampilkan tidak.
 ```sh
 rupa go dev     # debug=true, release=false; cari serve.rp,
                 # tanpa itu jalankan server default dari .spec.settings
-rupa go build   # debug=false, release=true; jalankan build.rp bila ada
+rupa go build   # debug=false, release=true; emisi statis dari serve.rp
 ```
 
-`rupa go build` mencari `build.rp` di root project dan menjalankannya
-dengan modul `spec` tersedia — script itulah pemilik emisi (mis. menulis
-`dist/` statis). Tanpa `build.rp`, entry `app/main.rp` dijalankan sekali
-seperti sebelumnya.
+`rupa go build` menjalankan `serve.rp` dalam mode build: `app.listen`
+tidak membuka port, lalu route app di-crawl dari `/` dan ditulis ke
+`build` (default `{root}/dist`). HTML menjadi `<path>/index.html`, aset
+(`<link>`/`<script>`/`<img>`) ikut ditulis, dan `app.notFound(...)`
+menjadi `404.html`. URL absolut same-origin diubah menjadi relatif agar
+hasilnya portabel di akar domain maupun subpath.
+
+`build.rp` tetap didukung sebagai escape hatch untuk emisi custom; ia
+hanya dipakai bila `serve.rp` bukan app-style (`http.createServer`).
+Tanpa `build.rp` maupun serve.rp app, entry `app/main.rp` dijalankan
+sekali seperti sebelumnya.
 
 Target tidak perlu ditulis — dibaca dari `target:` di `.spec`
 (`rupa go web dev` juga masih diterima).

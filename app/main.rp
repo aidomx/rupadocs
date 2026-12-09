@@ -50,8 +50,8 @@ titleOf(key) {
 }
 
 /* key → URL bersih. Halaman index berakhir "/" agar link relatif di
- * dalam dokumen tetap di folder yang benar. Dipakai juga oleh build.rp
- * (emisi statis) supaya URL dev dan hasil build tidak pernah berbeda. */
+ * dalam dokumen tetap di folder yang benar. `rupa go build` meng-crawl
+ * URL ini dari serve.rp, jadi URL dev dan hasil build tidak berbeda. */
 pub hrefFor(key) {
   if key == "index" {
     return "/"
