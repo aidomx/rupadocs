@@ -2,40 +2,65 @@
 
 Dokumentasi ini adalah pintu masuk utama untuk memahami dan berkontribusi pada Rupa.
 
-Dokumentasi dipisahkan berdasarkan tujuan agar syntax, grammar, struktur proyek, dan cara kontribusi tidak tercampur dalam satu dokumen.
+Dokumentasi ditulis sebagai markdown di `res/` dan dirender oleh Rupa
+sendiri (`view.engine: markdown`). Situs yang dipublikasikan ada di
+**[aidomx.github.io/rupadocs](https://aidomx.github.io/rupadocs/)**.
+
+## Menjalankan dokumentasi
+
+Dari folder `rupadocs/`:
+
+```bash
+../bin/rupa go dev      # preview http://127.0.0.1:5173
+../bin/rupa go build    # emisi statis ke dist/
+```
+
+`rupa go dev` menjalankan `serve.rp` (server dinamis dengan hot reload)
+dan `rupa go build` menjalankan `build.rp` (emisi statis untuk GitHub
+Pages). Keduanya membaca konfigurasi `.spec` dan memakai compiler Rupa
+dari repo utama, jadi build Rupa (`satria -w -j4`) harus sudah dijalankan.
+
+Dokumentasi dipisahkan berdasarkan tujuan agar syntax, grammar, struktur
+proyek, dan cara kontribusi tidak tercampur dalam satu dokumen.
 
 ## Mulai dari sini
 
 | Dokumen | Isi |
 |---|---|
-| [about.md](about.md) | Latar belakang dan sejarah Rupa |
-| [mission.md](mission.md) | Tujuan utama proyek |
-| [vision.md](vision.md) | Arah jangka panjang |
-| [instruction.md](instruction.md) | Cara membangun, menjalankan, memahami proyek, dan berkontribusi |
-| [structure.md](structure.md) | Struktur direktori dan tanggung jawab bagian proyek |
-| [syntax/index.md](syntax/index.md) | Daftar syntax Rupa |
-| [grammar/](grammar/) | Bentuk dan aturan syntax dari sisi sistem |
+| [res/about.md](res/about.md) | Latar belakang dan sejarah Rupa |
+| [res/mission.md](res/mission.md) | Tujuan utama proyek |
+| [res/vision.md](res/vision.md) | Arah jangka panjang |
+| [res/instruction.md](res/instruction.md) | Cara membangun, menjalankan, memahami proyek, dan berkontribusi |
+| [res/structure.md](res/structure.md) | Struktur direktori dan tanggung jawab bagian proyek |
+| [res/syntax/index.md](res/syntax/index.md) | Daftar syntax Rupa |
+| [res/grammar/index.md](res/grammar/index.md) | Bentuk dan aturan syntax dari sisi sistem |
+| [res/modules/syntax/index.md](res/modules/syntax/index.md) | Modul bawaan (`fs`, `http`, `view`, `markdown`, …) |
+| [res/TODO.md](res/TODO.md) | Status fitur dan rencana |
 
 ## Memahami Rupa
 
 Urutan yang disarankan:
 
-1. Baca [about.md](about.md) untuk mengenal latar belakang Rupa.
-2. Baca [mission.md](mission.md) dan [vision.md](vision.md) untuk memahami arah proyek.
-3. Baca [syntax/index.md](syntax/index.md) untuk melihat syntax yang tersedia.
-4. Baca [grammar/](grammar/) jika bekerja pada lexer, processor, parser, AST, atau runtime.
-5. Baca [structure.md](structure.md) untuk memahami susunan source.
-6. Baca [instruction.md](instruction.md) sebelum membangun atau mengubah proyek.
+1. Baca [res/about.md](res/about.md) untuk mengenal latar belakang Rupa.
+2. Baca [res/mission.md](res/mission.md) dan [res/vision.md](res/vision.md)
+   untuk memahami arah proyek.
+3. Baca [res/syntax/index.md](res/syntax/index.md) untuk melihat syntax
+   yang tersedia.
+4. Baca [res/grammar/index.md](res/grammar/index.md) jika bekerja pada
+   lexer, processor, parser, AST, atau runtime.
+5. Baca [res/structure.md](res/structure.md) untuk memahami susunan source.
+6. Baca [res/instruction.md](res/instruction.md) sebelum membangun atau
+   mengubah proyek.
 
 ## Syntax dan Grammar
 
 Dokumentasi syntax dan grammar memiliki tujuan berbeda.
 
 ```text
-docs/syntax/
+res/syntax/
 → cara pengguna menulis Rupa
 
-docs/grammar/
+res/grammar/
 → bentuk dan aturan syntax dari sisi sistem
 ```
 
@@ -47,9 +72,35 @@ Kapan digunakan?
 Apa hasilnya?
 ```
 
-Dokumentasi grammar menjelaskan bagaimana sebuah syntax dibentuk dan dipahami oleh sistem.
+Dokumentasi grammar menjelaskan bagaimana sebuah syntax dibentuk dan
+dipahami oleh sistem.
 
-Jangan menganggap seluruh bentuk yang dibahas dalam grammar sudah selesai diimplementasikan hanya karena dokumentasinya sudah tersedia.
+Jangan menganggap seluruh bentuk yang dibahas dalam grammar sudah selesai
+diimplementasikan hanya karena dokumentasinya sudah tersedia.
+
+## Struktur repo
+
+```text
+rupadocs/
+├── .spec                # root, view.engine: markdown, hot.list
+├── serve.rp             # dev server (`rupa go dev`)
+├── build.rp             # emisi statis (`rupa go build`)
+├── app/main.rp          # data + alur halaman (tanpa markup)
+├── res/
+│   ├── index.md         # beranda (markdown)
+│   ├── meta.rpx         # meta global → <meta>
+│   ├── components/      # layout.rpx, not-found.rpx
+│   ├── syntax/
+│   ├── grammar/
+│   ├── modules/
+│   └── ...
+├── styles/global.css    # CSS ditulis tangan
+└── dist/                # hasil build (gitignored)
+```
+
+Halaman markdown dipindai dari `res/` dan diekspos lewat
+`resources.pages` / `resources.page()`; markup layout tetap di
+`res/components/`, sedangkan `app/` hanya berisi data dan alur request.
 
 ## Untuk Contributor
 
@@ -57,43 +108,35 @@ Sebelum mengubah kode:
 
 1. Pahami tujuan perubahan.
 2. Periksa dokumentasi syntax yang terkait.
-3. Periksa grammar jika perubahan memengaruhi lexer, processor, parser, AST, atau runtime.
-4. Periksa [structure.md](structure.md) sebelum menambah atau memindahkan source.
+3. Periksa grammar jika perubahan memengaruhi lexer, processor, parser,
+   AST, atau runtime.
+4. Periksa [res/structure.md](res/structure.md) sebelum menambah atau
+   memindahkan source.
 5. Build dan jalankan Rupa sebelum dan sesudah perubahan.
-6. Uji perubahan dengan kasus sekecil mungkin yang benar-benar mewakili fitur yang diubah.
+6. Uji perubahan dengan kasus sekecil mungkin yang benar-benar mewakili
+   fitur yang diubah.
+7. Jalankan `rupa go dev` di `rupadocs/` untuk memastikan halaman yang
+   berubah tetap dirender.
 
 Prinsip umum:
 
 ```text
-docs/syntax/
+rupadocs/res/syntax/
 → perilaku dan penggunaan dari sisi pengguna
 
-docs/grammar/
+rupadocs/res/grammar/
 → kontrak bentuk dan perilaku dari sisi sistem
 
-src/
-lib/
-include/
+rupadocs/app/ + rupadocs/res/components/
+→ data/alur dan markup situs dokumentasi
+
+core/, bade/, rupamod/
 → implementasi
 ```
 
-Jika dokumentasi dan implementasi berbeda, jangan langsung mengubah salah satunya. Pastikan terlebih dahulu apakah perubahan yang diperlukan adalah pada desain syntax, grammar, atau implementasinya.
+Jika dokumentasi dan implementasi berbeda, jangan langsung mengubah salah
+satunya. Pastikan terlebih dahulu apakah perubahan yang diperlukan adalah
+pada desain syntax, grammar, atau implementasinya.
 
-## Dokumentasi
-
-```text
-docs/
-├── README.md
-├── about.md
-├── mission.md
-├── vision.md
-├── instruction.md
-├── structure.md
-├── syntax/
-│   ├── index.md
-│   └── ...
-└── grammar/
-    └── ...
-```
-
-`README.md` adalah pintu masuk dokumentasi. Setiap dokumen lain memiliki tanggung jawab yang lebih spesifik.
+`README.md` adalah pintu masuk dokumentasi. Setiap dokumen lain memiliki
+tanggung jawab yang lebih spesifik.

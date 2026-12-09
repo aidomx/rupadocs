@@ -1,0 +1,42 @@
+<html lang="id" id="@document" class="Page">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Dokumentasi bahasa pemrograman Rupa: syntax, grammar, modul bawaan, dan struktur proyek.">
+  <meta name="theme-color" content="#2563eb">
+  <title>{{title}} — Rupa</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/styles/global.css">
+
+  <!-- Menu mobile: checkbox tanpa JS. Diletakkan sebelum .Layout agar
+       sidebar bisa ditampilkan lewat :checked ~ .Layout .Sidebar. -->
+  <input type="checkbox" id="navToggle" class="NavToggle">
+
+  <header class="Nav">
+    <label for="navToggle" class="Burger" aria-label="Buka menu navigasi">
+      <span></span><span></span><span></span>
+    </label>
+    <a class="Brand" href="/">Rupa <span class="BrandMuted">docs</span></a>
+    <a class="NavLink" href="https://github.com/aidomx/rupa">GitHub</a>
+  </header>
+
+  <div class="Layout">
+    <aside class="Sidebar">
+      <div class="Group" id="@navGroup" repeat="navItems">
+        <p class="GroupTitle" id="@navLabel" if="label">{{label}}</p>
+        <a class="Item {{cls}}" id="@navItem" href="{{href}}">{{title}}</a>
+      </div>
+    </aside>
+
+    <main id="@content" class="Content">
+      <article class="Doc">{{{body}}}</article>
+      <nav class="Pager">
+        <a class="Prev" id="@prevLink" if="prevTitle" href="{{prevHref}}"><span>Sebelumnya</span>{{prevTitle}}</a>
+        <a class="Next" id="@nextLink" if="nextTitle" href="{{nextHref}}"><span>Berikutnya</span>{{nextTitle}}</a>
+      </nav>
+    </main>
+  </div>
+
+  <footer class="Foot">
+    Dokumentasi Rupa — dibangun dengan Rupa dan modul markdown.
+  </footer>
+</html>

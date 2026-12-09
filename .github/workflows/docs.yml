@@ -19,24 +19,41 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-
-      - uses: actions/setup-node@v4
+      - name: Checkout docs
+        uses: actions/checkout@v4
         with:
-          node-version: 24
-          cache: npm
-          cache-dependency-path: package-lock.json
+          path: docs
 
-      - name: Install dependencies
-        run: npm ci
+      # Dokumentasi dirender oleh compiler Rupa (modul markdown bawaan),
+      # jadi compiler dibangun lebih dulu dari repo utamanya.
+      - name: Checkout rupa
+        uses: actions/checkout@v4
+        with:
+          repository: aidomx/rupa
+          path: rupa
+          submodules: recursive
 
-      - name: Build VitePress
-        run: npx vitepress build
+      - name: Install build tools
+        run: sudo apt-get update && sudo apt-get install -y build-essential
+
+      - name: Install satria
+        run: curl -fsSL https://raw.githubusercontent.com/aidomx/satria/main/install.sh | sh
+
+      - name: Build rupa
+        working-directory: rupa
+        run: satria -w -j4
+
+      - name: Build docs
+        working-directory: docs
+        env:
+          # GitHub Pages: project site dilayani di /<repo>/, user site di /.
+          DOCS_BASE: ${{ endsWith(github.repository, '.github.io') && '/' || format('/{0}/', github.event.repository.name) }}
+        run: ../rupa/bin/rupa go build
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: .vitepress/dist
+          path: docs/dist
 
   deploy:
     environment:

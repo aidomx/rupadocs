@@ -1,0 +1,143 @@
+import fs, json, spec, sys from rupa
+import resources as r from rupa.view
+import * as docs from ./app/main
+
+/**
+ * build.rp — emisi statis dokumentasi untuk `rupa go build`.
+ *
+ * Runner build menjalankan file ini (bukan app/main.rp) dan modul `spec`
+ * tersedia. Hasilnya folder `dist/` siap di-upload sebagai artifact:
+ *
+ *   dist/index.html                    →
+ *   dist/syntax/index.html             → /syntax/
+ *   dist/syntax/import/index.html      → /syntax/import/
+ *   dist/styles/global.css
+ *   dist/404.html
+ *
+ * Setiap halaman memakai URL relatif terhadap kedalamannya sendiri,
+ * jadi situs tetap jalan di akar domain maupun di subpath
+ * (mis. GitHub Pages project site `/rupadocs/`) tanpa konfigurasi base.
+ * Hanya 404.html yang butuh base absolut — dibaca dari env DOCS_BASE.
+ */
+
+DIST = "dist"
+
+/* Project root dari .spec (`root: .` = folder .spec). */
+rootPath() {
+  r = spec.root
+  if r == null {
+    return "."
+  }
+  return r
+}
+
+/* Ganti semua kemunculan `find` — Rupa hanya punya replace sekali. */
+replaceAll(text, find, repl) {
+  out = ""
+  i = 0
+  while true {
+    p = text.indexOf(find, i)
+    if p < 0 {
+      return out + text.slice(i, text.length)
+    }
+    out = out + text.slice(i, p) + repl
+    i = p + find.length
+  }
+  return out
+}
+
+/* href → prefix relatif: "/" → "./", "/syntax/" → "../",
+ * "/syntax/import" → "../../". */
+baseFor(href) {
+  parts = href.split("/")
+  n = 0
+  i = 0
+  while i < parts.length {
+    if parts[i] != "" {
+      n = n + 1
+    }
+    i = i + 1
+  }
+  if n == 0 {
+    return "./"
+  }
+  out = ""
+  j = 0
+  while j < n {
+    out = out + "../"
+    j = j + 1
+  }
+  return out
+}
+
+/* Hanya URL yang dicetak layout/docs sendiri yang ditulis ulang —
+ * contoh kode di dalam <pre> tidak ikut tersentuh. */
+relativeURLs(html, base) {
+  s = html
+  s = replaceAll(s, 'href="/styles/global.css"', 'href="' + base + 'styles/global.css"')
+  s = replaceAll(s, 'class="Brand" href="/"', 'class="Brand" href="' + base + '"')
+  s = replaceAll(s, 'id="@navItem" href="/', 'id="@navItem" href="' + base)
+  s = replaceAll(s, 'id="@prevLink" href="/', 'id="@prevLink" href="' + base)
+  s = replaceAll(s, 'id="@nextLink" href="/', 'id="@nextLink" href="' + base)
+  s = replaceAll(s, '<a href="/">Kembali ke beranda</a>',
+                 '<a href="' + base + '">Kembali ke beranda</a>')
+  return s
+}
+
+/* URL → file: setiap halaman jadi <key>/index.html agar server statis
+ * melayaninya dengan/tanpa slash penutup. */
+fileFor(href) {
+  if href == "/" {
+    return DIST + "/index.html"
+  }
+  rel = href
+  if rel.startsWith("/") {
+    rel = rel.slice(1, rel.length)
+  }
+  while rel.endsWith("/") {
+    rel = rel.slice(0, rel.length - 1)
+  }
+  return DIST + "/" + rel + "/index.html"
+}
+
+writePage(href, base, body) {
+  file = rootPath() + "/" + fileFor(href)
+  fs.mkdir(fs.dir(file))
+  fs.write(file, "<!DOCTYPE html>\n" + body)
+}
+
+keys = json.keys(r.pages).sort()
+written = 0
+skipped = 0
+i = 0
+while i < keys.length {
+  key = keys[i]
+  if !key.startsWith("__") && r.pages.has(key) {
+    href = docs.hrefFor(key)
+    out = docs.page(href)
+    if out.status == 200 {
+      writePage(href, baseFor(href), relativeURLs(out.body, baseFor(href)))
+      written = written + 1
+    } else {
+      skipped = skipped + 1
+      println("build: lewati " + key + " (" + href + " → " + out.status + ")")
+    }
+  }
+  i = i + 1
+}
+
+/* 404: dilayani untuk path apa pun, jadi base-nya absolut.
+ * DOCS_BASE=/rupadocs/ untuk GitHub Pages project site. */
+base404 = sys.env("DOCS_BASE")
+if base404 == null || base404 == "" {
+  base404 = "/"
+}
+notFound = docs.page("/halaman-tidak-ditemukan")
+missing = relativeURLs(notFound.body, base404)
+fs.write(rootPath() + "/" + DIST + "/404.html", "<!DOCTYPE html>\n" + missing)
+
+/* Aset statis: CSS ditulis tangan di styles/, ikut apa adanya. */
+fs.mkdir(rootPath() + "/" + DIST + "/styles")
+fs.copy(rootPath() + "/styles/global.css", rootPath() + "/" + DIST + "/styles/global.css")
+
+println("build: " + written + " halaman → " + DIST + "/ (dilewati " + skipped + ")")
