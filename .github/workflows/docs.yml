@@ -26,12 +26,16 @@ jobs:
 
       # Dokumentasi dirender oleh compiler Rupa (modul markdown bawaan),
       # jadi compiler dibangun lebih dulu dari repo utamanya.
+      # `bade` dan `core` private → butuh PAT (secret RUPADOCS) agar
+      # submodule bisa di-clone dari workflow repo publik ini.
       - name: Checkout rupa
         uses: actions/checkout@v4
         with:
           repository: aidomx/rupa
+          ref: dev
           path: rupa
           submodules: recursive
+          token: ${{ secrets.RUPADOCS }}
 
       - name: Install build tools
         run: sudo apt-get update && sudo apt-get install -y build-essential
