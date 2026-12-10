@@ -18,7 +18,7 @@
 | Documentation     | Ditulis markdown di `rupadocs/res`, dibangun Rupa   |
 
 Testing terakhir: syntax **65/65**, AST **8/8**, IR **65/65**, IR exec
-**65/65**, execution **33/33** (19 file `repl_*` tidak ikut batch
+**65/65**, execution **35/35** (19 file `repl_*` tidak ikut batch
 `exec`), semantic **6/6**, formatter **3/3**, codegen **18/18**.
 Stress: **3/4** — `tests/stress/index.rp` memang memicu LexerError
 untuk menguji tampilan error.
@@ -58,13 +58,18 @@ Fallback, Then, Member Access, Comment, Class (termasuk `class main`).
 
 | Fitur | Catatan |
 | ----- | ------- |
-| Async/Await | Sintaks `await` dan handler blok belum stabil |
+| Async/Await | `async fn() {}` / `fn(): promise`, `(await expr){loader, timeout}`, `loader(resolve, reject)` untuk alur callback, error → status ERROR sudah jalan; sisa: scheduler/konkurensi, lalu hapus `async expr -> {...}` lama. `then`/chaining tidak perlu karena loader sudah memilih hasil |
 | Class lanjutan | closure penuh di method, `super`, `@created`, `@input` |
 
 ### ❌ Belum Tersedia
 
 For loop penuh (segmen increment), Destructuring, Try/Catch,
 Generator/Iterator, Decorator.
+
+Try/Catch dicek ulang: belum ada di lexer (tidak ada keyword), grammar,
+AST, interpreter, maupun IR — jadi memang belum didukung. Belum ada
+desain/rencana implementasinya; penanganan error saat ini lewat status
+`ERROR` pada promise dan `fallback`/`then`.
 
 ---
 
@@ -161,7 +166,7 @@ Cakupan codegen untuk seluruh fitur bahasa (suite `tests/codegen/`).
 | ast        | 8      | PASS   |
 | ir         | 65     | PASS   |
 | irexec     | 65     | PASS   |
-| exec       | 33     | PASS   |
+| exec       | 35     | PASS   |
 | semantic   | 6      | PASS   |
 | stress     | 3/4    | PASS (1 by-design) |
 | fmt        | 3      | PASS   |
@@ -207,5 +212,4 @@ atau fitur baru di `rupamod/`, `bade/src/`, dan `core/src/`.
 ### Low
 
 - For loop penuh (segmen increment)
-- Try/Catch
 - Package registry / version pinning

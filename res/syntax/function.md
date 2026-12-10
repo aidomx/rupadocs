@@ -48,6 +48,23 @@ log(): void {
 Fungsi `void` tidak mengembalikan nilai — `return` dengan nilai di dalamnya
 adalah error. `return` tanpa nilai (bare return) sah pada fungsi apa pun.
 
+Fungsi async memakai `: promise` atau keyword `async` (keduanya setara):
+
+```rupa
+getData(): promise {
+    return []
+}
+
+async getData() {
+    return []
+}
+
+println(await getData())
+```
+
+Call-nya menghasilkan handle `{status, data, error}`; `await` mengembalikan
+data. Lihat [async.md](async.md) dan [await.md](await.md).
+
 ## Visibility — `pub` (sejak 2026-09-28)
 
 `pub` menandai deklarasi sebagai **publik**; tanpa `pub` fungsi bersifat

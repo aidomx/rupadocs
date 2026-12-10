@@ -50,16 +50,14 @@ Seluruh konfigurasi build — compiler, flags, header, library, output, hingga e
 
 ### Disarankan untuk development
 
-- `ccache` untuk mempercepat build ulang
-- `bear` atau `intercept-build` untuk `compile_commands.json` alternatif
 - `clangd` untuk tooling editor
-- `gdb` untuk debugging
+- `gdb`, `valgrind` untuk debugging
 
 Contoh pada Debian:
 
 ```bash
 sudo apt update
-sudo apt install build-essential ccache clangd gdb
+sudo apt install build-essential clangd gdb valgrind
 ```
 
 Sesuaikan nama paket dengan distribusi atau environment yang digunakan.

@@ -3,6 +3,10 @@
 Grammar async membentuk node async dari request dan konfigurasi
 `{loader, timeout}`.
 
+Bentuk ini adalah bentuk lama. Bentuk yang disarankan: return type
+`promise` pada deklarasi fungsi + opsi loader/timeout pada `await`
+(lihat [await.md](await.md)).
+
 ## Syntax
 
 ```
@@ -120,9 +124,9 @@ Async
    sebelum request dievaluasi.
 3. Setelah request selesai (atau timeout terlampaui), `loader` dipanggil lagi
    dengan `this = {status: SUCCESS|ERROR, data, error}`.
-4. Hasil akhir async expression adalah handle `{status, data, error}` yang
-   sama — bisa ditangkap lewat assignment dan dibaca lagi lewat `await`
-   (lihat [await.md](await.md)).
+4. Hasil akhir async expression adalah handle `{status, data, error}`.
+   `await` pada handle itu mengembalikan `data`-nya (lihat
+   [await.md](await.md)); handle mentah tetap bisa dibaca lewat assignment.
 
 Karena `loader` bisa dipanggil lebih dari sekali (fase AWAIT lalu fase
 SUCCESS/ERROR), loader idealnya memeriksa `this.status` untuk membedakan
