@@ -37,6 +37,7 @@ diekspos lewat `import … from rupa`.
 | [database](database.md) | `import database from rupa`                    | penyedia koneksi driver (nosql, mariadb, psql, mysql, sqlite)         |
 | [markdown](markdown.md) | `import markdown from rupa`                    | render, inline, escape (heading, list, tabel GFM, dsb.)               |
 | [view](view.md)         | `import resources as r, render from rupa.view` | view engine: marker `id="@name"` dari `res/`, halaman `.md` (`view.engine`) |
+| [dom](dom.md)           | `import dom from rupa.dom`                     | binding DOM + hydration: query, text, attr, event, class, bindText, dispatch |
 
 Sintaks import/export lengkap: [Syntax — Import](../../syntax/import.md),
 [Syntax — Export](../../syntax/export.md). Grammar implementasi:

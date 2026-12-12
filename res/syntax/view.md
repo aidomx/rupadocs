@@ -177,6 +177,31 @@ renderHtml("<p>Halo {{nama}}</p>", { nama: "Rupa" })
 // <p>Halo Rupa</p>
 ```
 
+### Marker event — `@event:target`
+
+Handler event client dapat dideklarasikan di sumber Rupa dengan marker yang
+merujuk id elemen. Target ditulis tanpa `@`:
+
+```rupa
+@onclick:abc
+handleClick(e: Event) {
+  count.update((v) => v + 1)
+}
+```
+
+```html
+<button id="@abc">click me</button>
+```
+
+`@onclick:abc` berarti event `click` untuk elemen `id="@abc"` (prefix `on`
+dibuang). Marker membungkus function berikutnya; function tetap dapat
+dipanggil biasa. Registry handler dibaca oleh `rupa.dom` lewat
+`dom.handlers()` / `dom.dispatch()`. Saat `renderDocument(...)
+menghasilkan dokumen yang memuat marker tersebut, runtime browser
+(penangkap event) disisipkan otomatis — tidak ada tag `<script>` atau
+route `/dom.js` yang perlu ditulis aplikasi. Semantik lengkap ada di
+[dom](../modules/syntax/dom.md).
+
 ### renderAll / renderDocument — banyak slot
 
 `renderAll(el, slots)` merender satu pohon marker sekaligus. `slots`
@@ -186,10 +211,10 @@ sama-sama diterima:
 
 ```html
 <!-- res/layout.rpx -->
-<html id="@document">
+<layout lang="id">
   <head><title id="@title">Rupa</title></head>
   <body><main id="@page"></main></body>
-</html>
+</layout>
 ```
 
 ```rupa
@@ -197,14 +222,76 @@ import resources as r, renderDocument from rupa.view
 
 main() {
   slots = { title: "Beranda", page: "<h1>Halo</h1>" }
-  return renderDocument(r.id.document, slots)
+  return renderDocument(r.id.layout, slots)
 }
 ```
 
+`<layout>` adalah pseudo-tag akar dokumen: elemen ini otomatis terdaftar
+sebagai marker `layout` meski tanpa `id="@..."`, dan saat dirender tag-nya
+menjadi `<html>` (atribut seperti `lang` dipertahankan). Jadi cukup
+menulis `<layout></layout>` untuk mendapat `<!doctype html>` + `<html>`;
+tag `<layout>` mentah tidak pernah muncul di output.
+
 `renderAll` mengembalikan elemen `<html>` saja; `renderDocument`
 menambahkan `<!doctype html>` di depan sehingga hasilnya siap dikirim
-sebagai respons. Marker di luar elemen yang dirender (mis. `</html>`)
-tetap ikut karena seluruh dokumen berada di dalam elemen `@document`.
+sebagai respons. Marker di luar elemen yang dirender (mis. penutup)
+tetap ikut karena seluruh dokumen berada di dalam elemen `layout`.
+
+### Shorthand `<Layout … />`
+
+Untuk dokumen yang seluruh kepalanya dibangun otomatis, tulis satu tag
+self-closing:
+
+```html
+<!-- res/layout.rpx -->
+<Layout id="@root" lang="id"
+  components=["button"]
+  styles="@import#global"
+  meta="@import#meta" />
+```
+
+`resources.rp` memperluasnya **sebelum** scan marker menjadi:
+
+```html
+<!doctype html>
+<html id="@root" lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="/styles/global.css">
+</head>
+<body>
+<button id="@abc">click me</button>
+{{{content}}}
+{{{scripts}}}
+</body>
+</html>
+```
+
+Atribut:
+
+- `id` — marker akar (`id="@root"` → `r.id.root`). Tanpa `id`, marker
+  menjadi `layout`.
+- `lang` dan atribut HTML lain — diteruskan ke `<html>`.
+- `meta="@import#meta"` — membaca `res/meta.rpx` lalu menerjemahkannya
+  menjadi tag `<meta>` (lewat `rupa.view.meta`). Nilai array juga
+  didukung.
+- `styles="@import#global"` — mencari `styles/global.css`,
+  `res/styles/global.css`, `res/global.*`, dst. File `.css` menjadi
+  `<link rel="stylesheet">`; file `.rpx` di-build menjadi `<style>`
+  inline.
+- `components=[…]` — isi `<body>`:
+  - `"button"` → seluruh `res/components/button.rpx`;
+  - `"button#abc"` → sugar untuk `{button: {id: "@abc"}}`;
+  - `{button: {id: "@abc", value: "click me"}}` → template komponen
+    dirender dengan props tersebut; `value`/`text`/`content`/`label`
+    mengganti isi elemen akar, key lain menjadi atribut.
+- `title` — menambahkan `<title>` di `<head>`.
+
+Slot `{{{content}}}` dan `{{{scripts}}}` selalu disediakan (kecuali sudah
+ditulis eksplisit di `components`), sehingga shorthand tetap bisa dipakai
+sebagai layout dan diisi lewat
+`renderDocument(r.id.root, { content: …, scripts: … })`.
 
 ### Dev server (rupa go dev)
 

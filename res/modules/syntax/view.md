@@ -216,13 +216,16 @@ Slot `meta` otomatis disuntikkan oleh `renderAll`, `renderDocument`, dan
 `{{{meta}}}` (HTML mentah) di template:
 
 ```html
-<!-- res/components/layout.rpx -->
-<layout id="@root">
+<!-- res/layout.rpx -->
+<layout>
   {{{meta}}}
   <link rel="stylesheet" href="/styles/global.css">
   <main id="@content"></main>
 </layout>
 ```
+
+Tag `<layout>` terdaftar implisit sebagai marker `layout` dan dirender
+sebagai `<html>`; `renderDocument` menambahkan `<!doctype html>`.
 
 Translatornya juga diekspor sebagai `meta.build(source)` untuk dipakai
 langsung pada string:

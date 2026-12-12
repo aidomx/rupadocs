@@ -38,6 +38,33 @@ Program:
       Right: Number: 4
 ```
 
+## Operator kata `and` / `or`
+
+`and` dan `or` adalah bentuk kata dari `&&` dan `||`. Lexer memancarkan
+token operator yang sama, jadi precedence dan short-circuit-nya identik.
+
+Source:
+
+```rupa
+a == b and c == d
+```
+
+AST:
+
+```rupa
+Program:
+  Binary: &&
+    Left: Binary: ==
+      Left: Identifier: a
+      Right: Identifier: b
+    Right: Binary: ==
+      Left: Identifier: c
+      Right: Identifier: d
+```
+
+Operator kata hanya berlaku di posisi infix. Di posisi value kata itu tetap
+identifier, sehingga `obj.and` dan `{ and: 1 }` tetap sah.
+
 ## String expression
 
 Source:
