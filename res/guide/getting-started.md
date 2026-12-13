@@ -155,7 +155,7 @@ Test dijalankan langsung lewat binary rupa. Kategori test: `syntax` (default), `
 Melihat daftar file test:
 
 ```bash
-./bin/rupa test --list           # semua tests/**/*.rp
+./bin/rupa test --list           # per kategori, nomor ulang tiap kategori
 ./bin/rupa test --list ast       # hanya tests/ast/*.rp
 ```
 
