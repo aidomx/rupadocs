@@ -72,6 +72,12 @@ print(html)
 // <div id="@card">Hello</div>
 ```
 
+`render()` menolak isi yang mengandung tag HTML (`UnsafeHtmlError`). Isi
+yang perlu HTML mentah harus lewat file yang menulis pragma
+`@unsafe:html` di bagian atas. Tanpa pragma, pakai marker `{{path}}`
+(auto-escape) atau `{{{path}}}` (HTML tepercaya) di template, atau
+`renderHtml` untuk template statis.
+
 ## Binding, repeat, if
 
 Saat elemen dirender, body dan nilai atribut menerima `{{path}}`

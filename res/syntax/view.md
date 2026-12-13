@@ -101,6 +101,52 @@ render(r.id.card, "Halo")
 // <div id="@card">Halo</div>
 ```
 
+#### HTML mentah ditolak
+
+`render` menolak isi yang mengandung tag HTML:
+
+```rupa
+render(r.id.card, "<h1>Hello world</h1>")
+// UnsafeHtmlError: render() rejects raw HTML; add @unsafe:html ...
+```
+
+Alasannya: `render` menyisipkan isi apa adanya, jadi string biasa yang
+berisi tag bisa menjadi XSS. Jalur aman = marker `{{path}}` di template
+(teks di-escape) atau `{{{path}}}` untuk HTML yang memang tepercaya.
+
+Bila file memang perlu menulis HTML mentah, tulis pragma sekali di
+bagian atas file (sebelum kode, boleh sesudah `import`):
+
+```rupa
+@unsafe:html
+import render from rupa.view
+
+render(r.id.card, "<h1>Hello world</h1>")
+```
+
+Ejaan lain yang setara: `` `unsafe html` `` dan `'unsafe html'`. Pragma
+berlaku untuk seluruh program, jadi tidak perlu diulang di tiap `render`.
+Modul yang menyuntik HTML juga boleh menulis pragma di file modul itu.
+
+#### Literal HTML
+
+Dengan pragma yang sama, tag HTML bisa ditulis langsung sebagai nilai
+string. Isi `{expr}` tetap diinterpolasi seperti string biasa; kurung
+literal ditulis `\{` dan `\}`:
+
+```rupa
+@unsafe:html
+
+name = "Rupa"
+h = <h1>Hi, {name}!</h1>
+print(h)           // <h1>Hi, Rupa!</h1>
+print(h.length)    // 20
+```
+
+Tanpa pragma, `<` tetap operator pembanding. Lexer hanya membaca literal
+HTML di file ber-pragma, dan hanya di posisi nilai (bukan sesudah
+operand), jadi `x<y` tidak berubah arti.
+
 ### Binding teks — `{{path}}` / `{{{path}}}`
 
 Saat elemen dirender (`render`, `renderAll`, `renderDocument`, atau

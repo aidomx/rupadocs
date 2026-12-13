@@ -206,6 +206,7 @@ app.post("/")   // POST ke "/" juga menjalankan app/main.rp
 
 ```rupa
 // app/main.rp
+@unsafe:html   // render() di bawah menyuntik HTML dari renderHtml()
 import resources as r, render, renderHtml from rupa.view
 
 FormData {
@@ -221,7 +222,8 @@ pub class main: FormData {
         name: this.get("name")
       }))
     }
-    return render(r.id.root, "<form method=\"POST\"><input name=\"name\"></form>")
+    // HTML statis lewat renderHtml (jalur template), bukan string di render().
+    return render(r.id.root, renderHtml("<form method=\"POST\"><input name=\"name\"></form>", {}))
   }
 }
 ```
