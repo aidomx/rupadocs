@@ -1,8 +1,8 @@
 # Markdown
 
-Modul `markdown` mengubah teks markdown menjadi HTML. Seluruh renderer
-ditulis murni dengan bahasa Rupa (tanpa kode C), jadi modul ini ikut
-terbawa di `modules/rupa_modules.tar` seperti `sys`, `fs`, dan `view`.
+Modul `markdown` mengubah teks markdown menjadi HTML. Renderer-nya
+native C di `bade/src/markdown.c` dan terdaftar sebagai modul bawaan
+`rupa.markdown`; tidak ada paket Rupa terpisah di `modules/rupa_modules.tar`.
 
 ```rupa
 import markdown from rupa
@@ -115,16 +115,18 @@ Subset ini sengaja kecil dan tanpa parser penuh:
 - URL pada link/gambar tidak divalidasi maupun di-encode;
 - satu baris ``` ``` ``` di dalam fenced code dianggap penutup.
 
-Perlu fitur di atas? Tambahkan di `rupamod/markdown/` lalu rebuild
-(`satria -w -j4`) supaya arsip modul ikut diperbarui.
+Perlu fitur di atas? Tambahkan di `bade/src/markdown.c` lalu rebuild
+(`satria -w -j4`).
 
-## File modul
+## Implementasi
 
-| File         | Isi                                              |
-| ------------ | ------------------------------------------------ |
-| `index.rp`   | titik masuk paket, re-export `render`/`inline`/`escape` |
-| `block.rp`   | renderer block-level (heading, list, fence, dsb.) |
-| `inline.rp`  | renderer inline (emphasis, link, code span, dsb.) |
-| `escape.rp`  | escape entity HTML                               |
+| Bagian              | Isi                                             |
+| ------------------- | ----------------------------------------------- |
+| `mdInlineTo`        | renderer inline (emphasis, link, code span, dsb.) |
+| `mdRenderTo`        | renderer block (heading, list, fence, dsb.)     |
+| `mdEscapeTo`        | escape entity HTML                              |
+| `stdMarkdownInit`   | registrasi modul `rupa.markdown`                |
 
 Test: `tests/execution/markdown.rp` (`rupa test exec`, file no. 13).
+
+Benchmark: `experiment/bench_markdown.rp`.
