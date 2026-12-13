@@ -321,7 +321,17 @@ handle(method, path) {
 $ rupa go dev
 serve: http://127.0.0.1:8000 (dev server — serve.rp)
 serve: hot reload aktif — Ctrl+C untuk berhenti
+/ GET 200 text/html 4339 4.6ms
+/styles/global.css GET 200 text/css 1322 4.0ms
+/tidak-ada GET 404 text/html 9 1.6ms
 ```
+
+Setiap request menghasilkan satu baris catatan network dengan format
+`PATH METHOD STATUS TYPE SIZE TIME`. `TIME` adalah durasi request dalam
+milidetik, `SIZE` panjang body, dan `TYPE` MIME type tanpa parameter
+charset. Log ini hanya muncul di `rupa go dev`; server biasa dan build
+statis tetap tenang. Catatan berlaku sama untuk server app-style
+(`http.createServer`), `handle(method, path)`, dan dev server default.
 
 **Port sendiri.** Binding `port` di `serve.rp` menang atas
 `.spec.settings.port` (dan default 8000):
