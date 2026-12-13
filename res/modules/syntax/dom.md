@@ -3,7 +3,9 @@
 Modul `dom` menyediakan binding DOM dan helper hydration untuk aplikasi
 Rupa yang berjalan di browser. Kode aplikasi tetap ditulis dengan Rupa;
 modul ini tidak mengakses DOM secara langsung, melainkan lewat **host**
-yang dipasang runtime browser.
+yang dipasang runtime browser. Di server, adapter host bawaan sudah
+terpasang otomatis, sehingga aplikasi tidak perlu menulis file host
+sendiri.
 
 ```rupa
 import dom from rupa.dom
@@ -13,9 +15,9 @@ import dom from rupa.dom
 > menulis tag `<script>`, route `/dom.js`, atau menyajikan
 > `dom.browserSource()` sendiri. Saat `renderDocument(...)` dipanggil,
 > runtime browser disisipkan otomatis ke dokumen, sehingga `@onclick:abc`
-> langsung bekerja seperti `onclick`. Aplikasi tetap memanggil
-> `dom.install(...)` hanya untuk host yang dipakai di lingkungannya
-> (mis. host server yang menyimpan slot teks).
+> langsung bekerja seperti `onclick`. `dom.install(...)` hanya diperlukan
+> untuk memasang host kustom; adapter server-side sudah aktif tanpa
+> pemanggilan apa pun.
 
 ## Contoh
 
@@ -39,6 +41,27 @@ handleClick(e: Event) {
   count.update((v) => v + 1)
 }
 ```
+
+Di server, adapter bawaan mencatat binding teks per marker. Template
+membacanya lewat `dom.slot`, tanpa host file dan tanpa `dom.install`:
+
+```rupa
+import dom from rupa.dom
+import renderAll from rupa.view
+import resources as r
+
+dom.bindText("@count", count)
+
+pub page() {
+  return renderAll(r.id.page, {
+    count: dom.slot("@count"),
+    parity: dom.slot("@parity")
+  })
+}
+```
+
+`dom.slot("count")` dan `dom.slot("@count")` sama-sama diterima; string
+kosong dikembalikan bila slot belum pernah diisi.
 
 HTML dari server cukup memakai marker view engine seperti biasa:
 
@@ -64,17 +87,19 @@ langsung terpasang di node tersebut.
 
 | Fungsi | Deskripsi |
 |---|---|
-| `install(host)` | Memasang host; `install(null)` melepasnya |
-| `available()` | `true` bila host sudah terpasang |
+| `install(host)` | Memasang host kustom; `install(null)` melepas host (termasuk adapter bawaan) |
+| `available()` | `true` bila host sudah terpasang (default: adapter server bawaan) |
 | `host()` | Host aktif atau `null` |
 | `query(target)` | Mengambil node |
 | `text(target, value)` | Mengisi text node; `null` menjadi string kosong |
+| `slot(name)` | Teks terakhir untuk marker; `"count"`/`"@count"` sama, `""` bila kosong |
 | `attr(target, name, value)` | Mengisi atribut; `null` menghapus atribut |
 | `on(target, event, handler)` | Memasang listener; handler menerima event |
 | `addClass(target, name)` | Menambah class |
 | `removeClass(target, name)` | Menghapus class |
 | `toggleClass(target, name, force)` | `true` menambah, `false` menghapus, `null` membalik |
-| `alert(message)` | Menampilkan alert lewat host |
+| `alert(message)` | Menampilkan alert lewat host (di server disimpan sekali pakai) |
+| `takeAlert()` | Ambil dan kosongkan alert server-side |
 | `script(name, message)` | Antrekan script untuk host browser; tanpa menulis HTML |
 | `takeScripts()` | Ambil dan kosongkan antrean script |
 | `renderScripts()` | Tag `<script>` untuk antrean (render dokumen penuh) |
@@ -90,6 +115,7 @@ langsung terpasang di node tersebut.
 
 Semua operasi mengembalikan `null` bila host belum terpasang atau node
 tidak ditemukan, sehingga binding tidak membuat program berhenti.
+`slot()` mengembalikan string kosong untuk slot yang belum pernah diisi.
 
 ## Handler marker `@event:target`
 
@@ -180,6 +206,12 @@ host = {
   hydrate: () => null   // opsional
 }
 ```
+
+Adapter server-side bawaan memenuhi kontrak ini: `query` menerjemahkan
+`[id="@x"]` kembali menjadi marker `@x`, `text` dicatat untuk `slot()`,
+`alert` disimpan sekali pakai, dan operasi DOM lain tidak berefek. Kamu
+hanya perlu menulis host sendiri bila ingin perilaku khusus; pasang lewat
+`dom.install(...)`.
 
 Contoh host palsu untuk pengujian ada di
 [`tests/execution/dom.rp`](../../../tests/execution/dom.rp).
