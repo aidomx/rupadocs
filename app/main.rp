@@ -1,6 +1,6 @@
 import json, strings from rupa
 import fs, spec from rupa
-import resources as r, renderAll from rupa.view
+import resources as r, renderAll, renderDocument from rupa.view
 
 /**
  * app/main.rp — halaman dokumentasi Rupa (view.engine = markdown).
@@ -522,7 +522,9 @@ pub page(path) {
   doc = r.page(lookup)
   if type(doc.body) != "string" {
     missing = renderAll(r.id.notfound, { path: path })
-    body = renderAll(r.id.document, pageSlots("Halaman tidak ditemukan", missing, ""))
+    /* renderDocument menambahkan <!doctype html> — layout.rpx hanya
+     * mendefinisikan elemen <html>, jadi renderAll tidak cukup. */
+    body = renderDocument(r.id.document, pageSlots("Halaman tidak ditemukan", missing, ""))
     return { status: 404, location: "", body: body }
   }
 
@@ -542,7 +544,7 @@ pub page(path) {
   return {
     status: 200,
     location: "",
-    body: renderAll(r.id.document, pageSlots(title, doc.body, key))
+    body: renderDocument(r.id.document, pageSlots(title, doc.body, key))
   }
 }
 

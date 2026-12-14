@@ -1,3 +1,4 @@
+<!-- Doctype ditambahkan renderDocument() di app/main.rp. -->
 <html lang="id" id="@document" class="Page">
   {{{meta}}} 
   <title>{{title}} — Rupa</title>
