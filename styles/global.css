@@ -48,6 +48,30 @@ a:hover {
   text-decoration: underline;
 }
 
+/* --- Skip link ---
+ * Tersembunyi sampai menerima fokus keyboard; tautan pertama di halaman.
+ */
+
+.SkipLink {
+  position: absolute;
+  left: 16px;
+  top: -64px;
+  z-index: 100;
+  padding: 10px 14px;
+  border-radius: 8px;
+  background: var(--accent);
+  color: #ffffff;
+  font-weight: 600;
+  transition: top 0.15s ease;
+}
+
+.SkipLink:focus {
+  top: 12px;
+  outline: 2px solid var(--fg);
+  outline-offset: 2px;
+  text-decoration: none;
+}
+
 /* --- Header --- */
 
 .Nav {
@@ -179,6 +203,11 @@ a:hover {
   flex: 1 1 auto;
   min-width: 0;
   padding: 40px 48px 72px;
+}
+
+.Content:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -4px;
 }
 
 /* --- Markdown --- */

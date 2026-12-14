@@ -3,37 +3,41 @@
   <title>{{title}} — Rupa</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="/styles/global.css">
+  {{{schema}}}
 
   <!-- Menu mobile: checkbox tanpa JS. Diletakkan sebelum .Layout agar
        sidebar bisa ditampilkan lewat :checked ~ .Layout .Sidebar. -->
-  <input type="checkbox" id="navToggle" class="NavToggle">
+  <input type="checkbox" id="navToggle" class="NavToggle" aria-label="Menu navigasi">
 
-  <header class="Nav">
+  <a class="SkipLink" href="#@content">Langsung ke konten</a>
+
+  <header class="Nav" aria-label="Kepala situs">
     <label for="navToggle" class="Burger" aria-label="Buka menu navigasi">
-      <span></span><span></span><span></span>
+      <span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span>
     </label>
-    <a class="Brand" href="/">Rupa <span class="BrandMuted">docs</span></a>
-    <a class="NavLink" href="https://github.com/aidomx/rupa">GitHub</a>
+    <a class="Brand" href="/" aria-label="Rupa dokumentasi — beranda">Rupa <span class="BrandMuted" aria-hidden="true">docs</span></a>
+    <a class="NavLink" href="https://github.com/aidomx/rupa" aria-label="Repositori Rupa di GitHub">GitHub</a>
   </header>
 
   <div class="Layout">
-    <aside class="Sidebar">
+    <nav class="Sidebar" aria-label="Navigasi dokumentasi">
       <div class="Group" id="@navGroup" repeat="navItems">
         <p class="GroupTitle" id="@navLabel" if="label">{{label}}</p>
-        <a class="Item {{cls}}" id="@navItem" href="{{href}}">{{title}}</a>
+        <a class="Item {{cls}}" id="@navItem" href="{{href}}" if="!active">{{title}}</a>
+        <a class="Item {{cls}}" id="@navItemActive" href="{{href}}" if="active" aria-current="page">{{title}}</a>
       </div>
-    </aside>
+    </nav>
 
-    <main id="@content" class="Content">
-      <article class="Doc">{{{body}}}</article>
-      <nav class="Pager">
-        <a class="Prev" id="@prevLink" if="prevTitle" href="{{prevHref}}"><span>Sebelumnya</span>{{prevTitle}}</a>
-        <a class="Next" id="@nextLink" if="nextTitle" href="{{nextHref}}"><span>Berikutnya</span>{{nextTitle}}</a>
+    <main id="@content" class="Content" tabindex="-1">
+      <article class="Doc" aria-label="{{title}}">{{{body}}}</article>
+      <nav class="Pager" aria-label="Navigasi antarhalaman">
+        <a class="Prev" id="@prevLink" if="prevTitle" href="{{prevHref}}" aria-label="Sebelumnya: {{prevTitle}}"><span>Sebelumnya</span>{{prevTitle}}</a>
+        <a class="Next" id="@nextLink" if="nextTitle" href="{{nextHref}}" aria-label="Berikutnya: {{nextTitle}}"><span>Berikutnya</span>{{nextTitle}}</a>
       </nav>
     </main>
   </div>
 
-  <footer class="Foot">
+  <footer class="Foot" aria-label="Informasi situs">
     Dokumentasi Rupa — dibangun dengan Rupa dan modul markdown.
   </footer>
 </html>

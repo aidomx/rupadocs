@@ -102,6 +102,21 @@ Halaman markdown dipindai dari `res/` dan diekspos lewat
 `resources.pages` / `resources.page()`; markup layout tetap di
 `res/components/`, sedangkan `app/` hanya berisi data dan alur request.
 
+## Schema.org dan aksesibilitas
+
+Setiap halaman membawa JSON-LD `schemaFor()` dari `app/main.rp`: graf
+`Organization`, `WebSite`, `SoftwareSourceCode`, `BreadcrumbList`,
+`ItemList` seluruh halaman (peta navigasi untuk agen AI), dan satu node
+halaman — `TechArticle` untuk dokumen, `CollectionPage` untuk index.
+URL schema sengaja absolut ke `https://aidomx.github.io/rupadocs` agar
+`@id` stabil antara build lokal dan GitHub Pages.
+
+Markup layout memakai landmark (`header`, `nav.Sidebar`, `main`,
+`footer`), label ARIA untuk navigasi dan tautan ikon, `aria-current="page"`
+pada item sidebar aktif, serta tautan "Langsung ke konten" yang muncul
+saat menerima fokus keyboard. Item sidebar aktif dirender sebagai dua
+varian `<a if="…">` karena template tidak punya atribut kondisional.
+
 ## Untuk Contributor
 
 Sebelum mengubah kode:

@@ -1,4 +1,4 @@
-import json from rupa
+import json, strings from rupa
 import resources as r, renderAll from rupa.view
 
 /**
@@ -109,10 +109,18 @@ navItems(activeKey) {
         lbl = grp.label
       }
       cls = ""
+      active = false
       if it.key == activeKey {
         cls = "active"
+        active = true
       }
-      out.push({ label: lbl, href: hrefFor(it.key), title: it.title, cls: cls })
+      out.push({
+        label: lbl,
+        href: hrefFor(it.key),
+        title: it.title,
+        cls: cls,
+        active: active
+      })
       i = i + 1
     }
     g = g + 1
@@ -181,7 +189,269 @@ activeKeyOf(source) {
   return key
 }
 
-/* Slot layout: judul, isi markdown, sidebar, dan pager. */
+/* --- Schema.org JSON-LD -------------------------------------------------
+ * Situs ini juga dibaca agen AI, jadi setiap halaman membawa graf yang
+ * sama (Organization, WebSite, SoftwareSourceCode, BreadcrumbList, dan
+ * ItemList semua halaman) plus satu node halaman (TechArticle untuk
+ * dokumen, CollectionPage untuk index). URL selalu absolut ke situs
+ * produksi supaya @id stabil antara build lokal dan GitHub Pages.
+ */
+
+const SITE_ROOT = "https://aidomx.github.io/rupadocs"
+const REPO_URL = "https://github.com/aidomx/rupa"
+const ORG_ID = SITE_ROOT + "/#organization"
+const SITE_ID = SITE_ROOT + "/#website"
+const SOFTWARE_ID = SITE_ROOT + "/#software"
+const DOC_LIST_ID = SITE_ROOT + "/#documentation"
+const LICENSE_URL = REPO_URL + "/blob/dev/LICENSE"
+
+const SITE_DESCRIPTION = "Dokumentasi bahasa pemrograman Rupa: syntax, grammar, modul bawaan, dan struktur proyek."
+
+/* URL absolut untuk key halaman. Selalu memakai origin produksi, bukan
+ * base build, karena @id/URL schema tidak boleh berubah antar-lingkungan. */
+pub absUrl(key) {
+  href = hrefFor(key)
+  if href == "/" {
+    return SITE_ROOT + "/"
+  }
+  return SITE_ROOT + href
+}
+
+/* Index halaman = beranda atau `.../index.md`. */
+isIndexPage(key) {
+  if key == "index" {
+    return true
+  }
+  if !r.pages.has(key) {
+    return false
+  }
+  return r.pages.get(key).source.endsWith("/index.md")
+}
+
+/* Halaman index sebuah grup (untuk BreadcrumbList). `modules` memakai
+ * `modules/syntax` karena `modules/index.md` tidak ada. */
+groupIndexKey(grp) {
+  if grp == "" {
+    return ""
+  }
+  if grp == "modules" {
+    if r.pages.has("modules/syntax") {
+      return "modules/syntax"
+    }
+    return ""
+  }
+  if r.pages.has(grp) {
+    return grp
+  }
+  return ""
+}
+
+/* Teks polos dari HTML: buang tag, rapikan entitas dan spasi. */
+plainText(html) {
+  out = ""
+  skip = false
+  i = 0
+  while i < html.length {
+    c = html[i]
+    if c == "<" {
+      skip = true
+    } else if c == ">" {
+      skip = false
+    } else if !skip {
+      out = out + c
+    }
+    i = i + 1
+  }
+  out = strings.replaceAll(out, "&amp;", "&")
+  out = strings.replaceAll(out, "&quot;", "\"")
+  out = strings.replaceAll(out, "&#39;", "'")
+  out = strings.replaceAll(out, "&lt;", "<")
+  out = strings.replaceAll(out, "&gt;", ">")
+  out = strings.replaceAll(out, "\n", " ")
+  return out.trim()
+}
+
+/* Ringkasan halaman dari paragraf pertama markdown (maks ~200 huruf). */
+summaryOf(html) {
+  start = html.indexOf("<p>")
+  if start < 0 {
+    return SITE_DESCRIPTION
+  }
+  end = html.indexOf("</p>", start)
+  if end < 0 {
+    return SITE_DESCRIPTION
+  }
+  text = plainText(html.slice(start + 3, end))
+  if text.length > 200 {
+    cut = text.slice(0, 200)
+    i = cut.length - 1
+    while i > 120 && cut[i] != " " {
+      i = i - 1
+    }
+    if i > 120 {
+      cut = cut.slice(0, i)
+    }
+    text = cut + "…"
+  }
+  if text == "" {
+    return SITE_DESCRIPTION
+  }
+  return text
+}
+
+/* ItemList seluruh halaman — peta navigasi untuk agen AI. */
+docsItemList() {
+  items = []
+  g = 0
+  while g < NAV.length {
+    i = 0
+    while i < NAV[g].items.length {
+      it = NAV[g].items[i]
+      items.push({
+        "@type": "ListItem",
+        position: items.length + 1,
+        name: it.title,
+        url: absUrl(it.key)
+      })
+      i = i + 1
+    }
+    g = g + 1
+  }
+  return items
+}
+
+/* Daftar dokumen tetap selama proses hidup — susun sekali. */
+const DOC_ITEMS = docsItemList()
+
+breadcrumbOf(title, key) {
+  items = [{
+    "@type": "ListItem",
+    position: 1,
+    name: "Beranda",
+    item: SITE_ROOT + "/"
+  }]
+  if key == "index" {
+    return items
+  }
+  grp = groupOf(key)
+  grpKey = groupIndexKey(grp)
+  if grpKey != "" && grpKey != key {
+    items.push({
+      "@type": "ListItem",
+      position: items.length + 1,
+      name: groupLabel(grp),
+      item: absUrl(grpKey)
+    })
+  }
+  items.push({
+    "@type": "ListItem",
+    position: items.length + 1,
+    name: title,
+    item: absUrl(key)
+  })
+  return items
+}
+
+/* Graf lengkap untuk satu halaman; key "" (404) tidak diberi schema. */
+schemaFor(title, key, html) {
+  if key == "" {
+    return ""
+  }
+
+  pageUrl = absUrl(key)
+  grp = groupOf(key)
+  description = summaryOf(html)
+  isIndex = isIndexPage(key)
+
+  pageNode = {
+    "@type": isIndex ? "CollectionPage" : "WebPage",
+    "@id": pageUrl + "#webpage",
+    "url": pageUrl,
+    "name": title,
+    "description": description,
+    "inLanguage": "id",
+    "isPartOf": { "@id": SITE_ID },
+    "breadcrumb": { "@id": pageUrl + "#breadcrumb" },
+    "publisher": { "@id": ORG_ID },
+    "about": { "@id": SOFTWARE_ID }
+  }
+  if isIndex {
+    pageNode.set("mainEntity", { "@id": DOC_LIST_ID })
+  }
+
+  graph = [
+    {
+      "@type": "Organization",
+      "@id": ORG_ID,
+      "name": "Rupa",
+      "url": REPO_URL,
+      "sameAs": [REPO_URL]
+    },
+    {
+      "@type": "WebSite",
+      "@id": SITE_ID,
+      "url": SITE_ROOT + "/",
+      "name": "Dokumentasi Rupa",
+      "alternateName": "Rupa Docs",
+      "description": SITE_DESCRIPTION,
+      "inLanguage": "id",
+      "publisher": { "@id": ORG_ID },
+      "about": { "@id": SOFTWARE_ID }
+    },
+    {
+      "@type": "SoftwareSourceCode",
+      "@id": SOFTWARE_ID,
+      "name": "Rupa",
+      "alternateName": "Rupa Programming Language",
+      "codeRepository": REPO_URL,
+      "license": LICENSE_URL,
+      "programmingLanguage": { "@type": "ComputerLanguage", "name": "Rupa" },
+      "runtimePlatform": "Linux, macOS, Windows",
+      "keywords": ["Rupa", "bahasa pemrograman", "pemrograman"]
+    },
+    pageNode,
+    {
+      "@type": "BreadcrumbList",
+      "@id": pageUrl + "#breadcrumb",
+      "itemListElement": breadcrumbOf(title, key)
+    },
+    {
+      "@type": "ItemList",
+      "@id": DOC_LIST_ID,
+      "name": "Indeks dokumentasi Rupa",
+      "numberOfItems": DOC_ITEMS.length,
+      "itemListOrder": "https://schema.org/ItemListOrderAscending",
+      "itemListElement": DOC_ITEMS
+    }
+  ]
+
+  if !isIndex {
+    graph.push({
+      "@type": "TechArticle",
+      "@id": pageUrl + "#article",
+      "headline": title,
+      "name": title,
+      "description": description,
+      "url": pageUrl,
+      "mainEntityOfPage": { "@id": pageUrl + "#webpage" },
+      "isPartOf": { "@id": SITE_ID },
+      "publisher": { "@id": ORG_ID },
+      "author": { "@id": ORG_ID },
+      "inLanguage": "id",
+      "about": { "@id": SOFTWARE_ID },
+      "articleSection": groupLabel(grp),
+      "keywords": ["Rupa", "dokumentasi", "bahasa pemrograman", groupLabel(grp)]
+    })
+  }
+
+  payload = { "@context": "https://schema.org", "@graph": graph }
+  encoded = json.stringify(payload)
+  /* `</script>` di dalam JSON akan menutup tag; amankan semua `</`. */
+  encoded = strings.replaceAll(encoded, "</", "<\\/")
+  return "<script type=\"application/ld+json\">" + encoded + "</script>"
+}
+
+/* Slot layout: judul, isi markdown, sidebar, pager, dan schema. */
 pageSlots(title, body, key) {
   prev = neighborOf(key, -1)
   next = neighborOf(key, 1)
@@ -204,7 +474,8 @@ pageSlots(title, body, key) {
     prevTitle: prevTitle,
     prevHref: prevHref,
     nextTitle: nextTitle,
-    nextHref: nextHref
+    nextHref: nextHref,
+    schema: schemaFor(title, key, body)
   }
 }
 
