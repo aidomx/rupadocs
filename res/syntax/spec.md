@@ -198,7 +198,9 @@ boleh — akses boleh, tampilkan tidak.
 
 ```sh
 rupa go dev     # debug=true, release=false; cari serve.rp,
-                # tanpa itu jalankan server default dari .spec.settings
+                # tanpa itu server default dari .spec.settings:
+                # "/" → app/main.rp (atau main.rp), path lain → app/<path>.rp,
+                # fallback file statis, parse ulang tiap request (hot reload)
 rupa go build   # debug=false, release=true; emisi statis dari serve.rp
 ```
 

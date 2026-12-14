@@ -439,6 +439,42 @@ memblokir, runner `rupa go dev` tidak membuka port lain: halaman dan port
 sepenuhnya milik `serve.rp`. Runner tetap memantau `hot.list` lalu
 menjalankan ulang `serve.rp` saat file berubah.
 
+### Tanpa serve.rp — server default
+
+`serve.rp` tidak wajib. Bila file itu tidak ada, `rupa go dev` menjalankan
+server default dari `.spec.settings` (`host`/`port`) yang langsung menyajikan
+aplikasi:
+
+- `/` dijalankan dari entry project — `app/main.rp`, atau `main.rp` bila
+  `app/main.rp` tidak ada;
+- path lain dicoba sebagai halaman otomatis: `/about` → `app/about.rp` atau
+  `app/about/main.rp`, `/card` → `app/card.rp` atau `app/card/main.rp`;
+- bila tidak ada halaman yang cocok, file statis di akar project dilayani
+  apa adanya (termasuk `index.html` untuk `/`), mirip `python3 -m http.server`.
+
+Entry dan halaman memakai `main()` atau `class main` dengan `construct()`,
+dan boleh mengembalikan object respons lengkap:
+
+```rupa
+// app/main.rp
+@unsafe:html
+import render, resources as r from rupa.view
+
+main() {
+  return {
+    status: 200,
+    location: "",
+    contentType: "text/html",
+    body: render(r.id.document, { content: r.id.content.html })
+  }
+}
+```
+
+Halaman di-parse ulang tiap request (modul lokal ikut di-reset), jadi
+perubahan `app/`, `res/`, dan file yang diimpor langsung terlihat tanpa
+restart. Ini adalah hot reload bawaan server default; `hot.reload` tetap
+mengatur polling watcher untuk project yang memakai `serve.rp`.
+
 **Ambil alih server.** Tanpa `handle`, `serve.rp` boleh memutar server-nya
 sendiri. Runner lalu tidak membuka listener sama sekali:
 
