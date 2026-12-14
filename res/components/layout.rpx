@@ -7,12 +7,13 @@
 
   <!-- Menu mobile: checkbox tanpa JS. Diletakkan sebelum .Layout agar
        sidebar bisa ditampilkan lewat :checked ~ .Layout .Sidebar. -->
-  <input type="checkbox" id="navToggle" class="NavToggle" aria-label="Menu navigasi">
+  <input type="checkbox" id="navToggle" class="NavToggle">
 
   <a class="SkipLink" href="#@content">Langsung ke konten</a>
 
   <header class="Nav" aria-label="Kepala situs">
-    <label for="navToggle" class="Burger" aria-label="Buka menu navigasi">
+    <label for="navToggle" class="Burger">
+      <span class="VisuallyHidden">Buka menu navigasi</span>
       <span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span>
     </label>
     <a class="Brand" href="/" aria-label="Rupa dokumentasi — beranda">Rupa <span class="BrandMuted" aria-hidden="true">docs</span></a>
