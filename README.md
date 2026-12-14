@@ -117,6 +117,15 @@ pada item sidebar aktif, serta tautan "Langsung ke konten" yang muncul
 saat menerima fokus keyboard. Item sidebar aktif dirender sebagai dua
 varian `<a if="…">` karena template tidak punya atribut kondisional.
 
+## Performa
+
+`styles/global.css` di-inline ke `<style>` oleh `stylesheet()` di
+`app/main.rp`, jadi tidak ada request CSS terpisah yang memblokir render
+dan rantai dependensi pertama hanya HTML. Dev membaca file per request
+sehingga perubahan CSS tetap langsung terlihat; build statis tidak lagi
+menyalin aset CSS terpisah. Cache TTL HTML sepenuhnya ditentukan GitHub
+Pages, bukan `.spec`.
+
 ## Untuk Contributor
 
 Sebelum mengubah kode:

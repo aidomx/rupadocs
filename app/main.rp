@@ -1,4 +1,5 @@
 import json, strings from rupa
+import fs, spec from rupa
 import resources as r, renderAll from rupa.view
 
 /**
@@ -451,7 +452,26 @@ schemaFor(title, key, html) {
   return "<script type=\"application/ld+json\">" + encoded + "</script>"
 }
 
-/* Slot layout: judul, isi markdown, sidebar, pager, dan schema. */
+/* --- CSS inline ---------------------------------------------------------
+ * Satu request CSS (~3 KB) memblokir render dan menambah satu rantai
+ * dependensi; audit Lighthouse memperkirakan ~140 ms pada koneksi lambat.
+ * Seluruh stylesheet di-inline agar FCP tidak menunggu round-trip kedua.
+ * Dibaca per request supaya perubahan CSS langsung terlihat di dev.
+ */
+stylesheet() {
+  rootDir = spec.root
+  if rootDir == null || rootDir == "" {
+    rootDir = "."
+  }
+  path = rootDir + "/styles/global.css"
+  if fs.exists(path) {
+    return "<style>" + fs.read(path) + "</style>"
+  }
+  /* Fallback bila file hilang: tetap pakai stylesheet eksternal. */
+  return "<link rel=\"stylesheet\" href=\"/styles/global.css\">"
+}
+
+/* Slot layout: judul, isi markdown, sidebar, pager, schema, dan CSS. */
 pageSlots(title, body, key) {
   prev = neighborOf(key, -1)
   next = neighborOf(key, 1)
@@ -475,7 +495,8 @@ pageSlots(title, body, key) {
     prevHref: prevHref,
     nextTitle: nextTitle,
     nextHref: nextHref,
-    schema: schemaFor(title, key, body)
+    schema: schemaFor(title, key, body),
+    styles: stylesheet()
   }
 }
 

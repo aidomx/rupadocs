@@ -2,7 +2,7 @@
   {{{meta}}} 
   <title>{{title}} — Rupa</title>
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="/styles/global.css">
+  {{{styles}}}
   {{{schema}}}
 
   <!-- Menu mobile: checkbox tanpa JS. Diletakkan sebelum .Layout agar
