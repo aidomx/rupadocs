@@ -63,6 +63,39 @@ c = db.open("sqlite://data/app.db")
 print(c.database)  // data/app.db
 ```
 
+## SQLite: exec, query, ping
+
+Driver `sqlite` benar-benar melakukan I/O ke file database. Object koneksi
+memiliki tiga method:
+
+```rupa
+c = db.open("sqlite://data/app.db")
+
+c.exec("CREATE TABLE IF NOT EXISTS todos (id INTEGER PRIMARY KEY, name TEXT)")
+
+// Parameter `?` di-bind dari array — jangan menyusun SQL dari input user.
+c.exec("INSERT INTO todos (name) VALUES (?)", ["beli susu"])
+
+r = c.query("SELECT id, name FROM todos WHERE id > ?", [0])
+if r.ok:
+    for row in r.rows:
+        print(row.id, row.name)
+else:
+    print(r.error)
+```
+
+| Method | Hasil |
+| ------ | ----- |
+| `c.exec(sql, params?)` | `{ ok, changes, lastId, error }` |
+| `c.query(sql, params?)` | `{ ok, rows, error }` — tiap row object dengan nama kolom |
+| `c.ping()` | `{ ok, error }` — cek file bisa dibuka dan `SELECT 1` jalan |
+
+`exec`/`query`/`ping` tidak pernah melempar exception: kegagalan SQL
+dilaporkan sebagai `ok: false` + `error`, sedangkan nilai `NULL` menjadi
+`null` dan `INTEGER`/`REAL` menjadi number. Setiap panggilan membuka lalu
+menutup file, jadi aman dipakai dari halaman dev server yang dijalankan
+ulang tiap request. Direktori induk (`data/`) dibuat otomatis.
+
 ## Validasi
 
 `db.open()` memvalidasi DSN terhadap spec driver dan mengembalikan object dengan `ok: false` beserta `error` bila tidak valid — tidak pernah melempar exception:
@@ -77,4 +110,7 @@ print(db.open("mariadb://admin@db.local/shop").error)
 
 ## Status
 
-Saat ini `db.open()` belum melakukan I/O jaringan. Status `ready` berarti DSN valid dan parameter koneksi lengkap — siap disambungkan ke implementasi driver nyata.
+Driver SQLite sudah melakukan I/O nyata. Driver jaringan (`mariadb`,
+`mysql`, `psql`, `nosql`) masih berupa validasi DSN: `ok: true`/`ready`
+berarti parameter koneksi lengkap dan siap disambungkan ke implementasi
+driver nyata.

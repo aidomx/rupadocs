@@ -35,6 +35,7 @@ diekspos lewat `import … from rupa`.
 | [perf](perf.md)         | `import perf from rupa`                        | now, elapsed (pengukuran waktu monotonic)                             |
 | [fs](fs.md)             | `import fs from rupa`                          | read, write, append, mkdir, exists, isDir, open/openMode + handle (`f.read()`), readLine |
 | [database](database.md) | `import database from rupa`                    | penyedia koneksi driver (nosql, mariadb, psql, mysql, sqlite)         |
+| sqlite (native)         | `import sqlite from rupa`                      | backend SQLite: connect, exec, query, ping (dipakai `database`)       |
 | [markdown](markdown.md) | `import markdown from rupa`                    | render, inline, escape (heading, list, tabel GFM, dsb.)               |
 | [view](view.md)         | `import resources as r, render from rupa.view` | view engine: marker `id="@name"` dari `res/`, halaman `.md` (`view.engine`) |
 | [dom](dom.md)           | `import dom from rupa.dom`                     | binding DOM + hydration: query, text, attr, event, class, bindText, dispatch |
