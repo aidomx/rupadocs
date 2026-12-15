@@ -81,6 +81,7 @@ Test kategori lain:
 ```bash
 ./bin/rupa test ast      # struktur AST
 ./bin/rupa test exec     # execution tests
+./bin/rupa test repl     # semantik REPL (state lintas baris)
 ./bin/rupa test fmt      # formatter
 ```
 

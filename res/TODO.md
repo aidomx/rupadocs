@@ -14,14 +14,12 @@
 | Module System     | Import/export, namespace, policy, alias path siap   |
 | REPL & Editor     | REPL dan editor TUI jalan                           |
 | Compiler          | IR default, codegen C siap; `rupa go build` siap    |
-| Testing           | 9 kategori, semua lulus (1 stress fail by-design)   |
+| Testing           | 10 kategori, semua lulus                          |
 | Documentation     | Ditulis markdown di `rupadocs/res`, dibangun Rupa   |
 
-Testing terakhir: syntax **65/65**, AST **8/8**, IR **65/65**, IR exec
-**65/65**, execution **35/35** (19 file `repl_*` tidak ikut batch
-`exec`), semantic **6/6**, formatter **3/3**, codegen **18/18**.
-Stress: **3/4** — `tests/stress/index.rp` memang memicu LexerError
-untuk menguji tampilan error.
+Testing terakhir: syntax **66/66**, AST **8/8**, IR **66/66**, IR exec
+**66/66**, execution **39/39**, REPL **21/21**, semantic **6/6**,
+formatter **3/3**, codegen **19/19**. Stress: **3/3**.
 
 ---
 
@@ -135,7 +133,7 @@ backspace rollback, history; editor TUI di `core/src/editor/`.
 ### 🔨 Dalam Pengembangan
 
 Bracket pair matching pada indentasi nested (lihat
-`tests/execution/repl_struct.rp`).
+`tests/repl/repl_struct.rp`).
 
 ---
 
@@ -162,15 +160,16 @@ Cakupan codegen untuk seluruh fitur bahasa (suite `tests/codegen/`).
 
 | Suite      | Jumlah | Status |
 | ---------- | ------ | ------ |
-| syntax     | 65     | PASS   |
+| syntax     | 66     | PASS   |
 | ast        | 8      | PASS   |
-| ir         | 65     | PASS   |
-| irexec     | 65     | PASS   |
-| exec       | 35     | PASS   |
+| ir         | 66     | PASS   |
+| irexec     | 66     | PASS   |
+| exec       | 39     | PASS   |
+| repl       | 21     | PASS   |
 | semantic   | 6      | PASS   |
-| stress     | 3/4    | PASS (1 by-design) |
+| stress     | 3      | PASS   |
 | fmt        | 3      | PASS   |
-| codegen    | 18     | PASS   |
+| codegen    | 19     | PASS   |
 
 Batch runner: `rupa test [kategori]`, `rupa -lt [kategori]` untuk daftar
 file, dan `rupa test <kategori> <n,n>` untuk memilih nomor file.

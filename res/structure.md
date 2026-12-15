@@ -164,6 +164,7 @@ satria -w -j4     # incremental (dipakai saat development)
 
 ./bin/rupa test           # suite syntax
 ./bin/rupa test exec      # suite execution
+./bin/rupa test repl      # suite REPL (state lintas baris)
 ./bin/rupa -lt            # daftar file test semua kategori
 ```
 
