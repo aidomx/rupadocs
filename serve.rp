@@ -44,7 +44,19 @@ view(req, res) {
   res.body = out.body
 }
 
+robots(req, res) {
+  res.setHeader("Content-Type", "text/plain; charset=utf-8")
+  res.body = docs.robots()
+}
+
+sitemap(req, res) {
+  res.setHeader("Content-Type", "application/xml; charset=utf-8")
+  res.body = docs.sitemap()
+}
+
 app.get("/styles/:a", css)
+app.get("/robots.txt", robots)
+app.get("/sitemap.xml", sitemap)
 app.get("/", view)
 app.get("/:a", view)
 app.get("/:a/:b", view)

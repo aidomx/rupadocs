@@ -209,13 +209,16 @@ const LICENSE_URL = REPO_URL + "/blob/dev/LICENSE"
 const SITE_DESCRIPTION = "Dokumentasi bahasa pemrograman Rupa: syntax, grammar, modul bawaan, dan struktur proyek."
 
 /* URL absolut untuk key halaman. Selalu memakai origin produksi, bukan
- * base build, karena @id/URL schema tidak boleh berubah antar-lingkungan. */
+ * base build, karena @id/URL schema tidak boleh berubah antar-lingkungan.
+ * GitHub Pages melayani setiap halaman sebagai direktori, jadi URL final
+ * selalu berakhiran "/" (tanpa slash akan 301). */
 pub absUrl(key) {
   href = hrefFor(key)
-  if href == "/" {
-    return SITE_ROOT + "/"
+  url = SITE_ROOT + href
+  if !url.endsWith("/") {
+    url = url + "/"
   }
-  return SITE_ROOT + href
+  return url
 }
 
 /* Index halaman = beranda atau `.../index.md`. */
@@ -323,6 +326,32 @@ docsItemList() {
 
 /* Daftar dokumen tetap selama proses hidup — susun sekali. */
 const DOC_ITEMS = docsItemList()
+
+/* robots.txt — crawler boleh menyisir seluruh situs dan menemukan
+ * sitemap. Catatan: Google membaca robots.txt di akar origin
+ * (aidomx.github.io), tetapi file ini tetap berguna untuk crawler yang
+ * mengikuti konvensi subpath / sebagai dokumentasi. */
+pub robots() {
+  return "User-agent: *\nAllow: /\n\nSitemap: " + SITE_ROOT + "/sitemap.xml\n"
+}
+
+/* sitemap.xml — semua halaman di NAV dengan URL kanonik absolut. */
+pub sitemap() {
+  out = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n"
+  out = out + "<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">\n"
+  g = 0
+  while g < NAV.length {
+    i = 0
+    while i < NAV[g].items.length {
+      it = NAV[g].items[i]
+      out = out + "  <url><loc>" + absUrl(it.key) + "</loc></url>\n"
+      i = i + 1
+    }
+    g = g + 1
+  }
+  out = out + "</urlset>\n"
+  return out
+}
 
 breadcrumbOf(title, key) {
   items = [{
@@ -487,9 +516,20 @@ pageSlots(title, body, key) {
     nextTitle = next.title
     nextHref = hrefFor(next.key)
   }
+  description = SITE_DESCRIPTION
+  seoLinks = ""
+  if key != "" {
+    description = summaryOf(body)
+    url = absUrl(key)
+    seoLinks = "<link rel=\"canonical\" href=\"" + url + "\">\n" +
+      "  <meta property=\"og:url\" content=\"" + url + "\">"
+  }
   return {
     title: title,
     body: body,
+    description: description,
+    seoLinks: seoLinks,
+    robots: key == "" ? "noindex" : "index,follow",
     navItems: navItems(key),
     prevTitle: prevTitle,
     prevHref: prevHref,

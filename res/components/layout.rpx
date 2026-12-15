@@ -2,6 +2,15 @@
 <html lang="id" id="@document" class="Page">
   {{{meta}}} 
   <title>{{title}} — Rupa</title>
+  <meta name="description" content="{{description}}">
+  <meta name="robots" content="{{robots}}">
+  {{{seoLinks}}}
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Dokumentasi Rupa">
+  <meta property="og:locale" content="id_ID">
+  <meta property="og:title" content="{{title}} — Rupa">
+  <meta property="og:description" content="{{description}}">
+  <meta name="twitter:card" content="summary">
   <link rel="icon" href="data:,">
   {{{styles}}}
   {{{schema}}}

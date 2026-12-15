@@ -6,5 +6,4 @@ viewport = {
   width: "device-width",
   initialScale: 1
 }
-description = "Dokumentasi bahasa pemrograman Rupa: syntax, grammar, modul bawaan, dan struktur proyek."
 themeColor = "#2563eb"
