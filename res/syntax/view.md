@@ -344,8 +344,12 @@ Atribut:
   inline.
 - `favicon` — menambahkan `<link rel="icon" …>` di `<head>`. Nilai boleh
   URL biasa/data URI, atau pasangan atribut `key:value`:
-  `favicon="/icon.ico"`, `favicon="href:data,"`, atau
+  `favicon="/icon.ico"`, `favicon="data:,"` (favicon kosong, tanpa
+  request tambahan), atau
   `favicon="rel:apple-touch-icon, href:/apple.png, sizes:180x180"`.
+  Data URI utuh juga boleh lewat pasangan atribut:
+  `favicon="href:data:image/svg+xml,…,"` (perhatikan `:` setelah
+  `data`).
 - `components=[…]` — isi `<body>`:
   - `"button"` → seluruh `res/components/button.rpx`;
   - `"button#abc"` → sugar untuk `{button: {id: "@abc"}}`;
@@ -470,7 +474,27 @@ aplikasi:
 - path lain dicoba sebagai halaman otomatis: `/about` → `app/about.rp` atau
   `app/about/main.rp`, `/card` → `app/card.rp` atau `app/card/main.rp`;
 - bila tidak ada halaman yang cocok, file statis di akar project dilayani
-  apa adanya (termasuk `index.html` untuk `/`), mirip `python3 -m http.server`.
+  (termasuk `index.html` untuk `/`), mirip `python3 -m http.server`.
+
+File statis hanya dilayani bila ekstensinya masuk whitelist aset publik:
+`.html`, `.htm`, `.css`, `.js`, `.mjs`, `.json`, `.map`, `.svg`, `.webp`,
+`.png`, `.jpg`, `.jpeg`, `.gif`, `.ico`, `.avif`, `.bmp`, `.woff`, `.woff2`,
+`.ttf`, `.otf`, `.eot`, `.txt`, `.xml`, `.webmanifest`, `.wasm`, `.mp4`,
+`.webm`, `.mp3`, `.wav`, `.ogg`, `.pdf`, dan `.php` (dijalankan, bukan
+diunduh). Path dengan segmen berawalan titik (`.env`, `.git`, `.rupa-format`)
+selalu 404. Jadi data seperti `data/app.db`, `app/main.rp`, atau `.spec`
+tidak bisa diambil lewat URL walaupun ada di akar project, dan `rupa go build`
+tidak menyalinnya ke `dist/`.
+
+Situs statis murni (tanpa `main.rp`/`app/main.rp` dan tanpa `.spec`) yang
+punya `index.html`, `index.htm`, atau `index.php` juga jalan dengan
+`rupa go dev`: port default 8000, `/` menyajikan index di akar project
+(urutan prioritas `index.html`, `index.htm`, `index.php`), `/sub/`
+menyajikan index di folder itu, dan file lain dilayani bila ekstensinya
+masuk whitelist di atas.
+File `.php` dijalankan lewat binary `php` yang terpasang di mesin (output-nya
+dilayani sebagai `text/html`, query string tersedia di `$_GET`); bila `php`
+tidak ada, server membalas 500 `php not found`.
 
 Entry dan halaman memakai `main()` atau `class main` dengan `construct()`,
 dan boleh mengembalikan object respons lengkap:
@@ -540,7 +564,11 @@ build: { dest: "{root}/dist", base: "/rupadocs/" }
 
 `base` juga bisa dibaca dari env `DOCS_BASE`. Route non-app (serve.rp
 dengan `handle(method, path)` atau tanpa `app.get`) tidak bisa di-crawl;
-runner lalu jatuh ke `build.rp` bila ada, atau menjalankan entry sekali.
+runner lalu jatuh ke `build.rp` bila ada. Tanpa `build.rp` dan tanpa
+serve.rp app-style, halaman server default (entry `app/main.rp` +
+`app/<path>.rp`, fallback aset statis) di-crawl seperti `rupa go dev` —
+jadi `rupa go build` tetap menghasilkan HTML di `dist/`, bukan sekadar
+menjalankan entry sekali.
 
 Mode dev/build dan `spec` dijelaskan di
 [Spec](spec.md#mode-dev--build-rupa-go).

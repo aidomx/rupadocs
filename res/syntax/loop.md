@@ -29,12 +29,25 @@ rev i > 0 {
 }
 ```
 
-Header panjang — init;condition (gaya C-style terbatas):
+Header panjang — init;condition (gaya C-style terbatas, tanpa segmen
+increment):
 
 ```rupa
 for i = 0; i < 10 {
     print(i)
 }
+```
+
+Counter loop adalah variable biasa. Loop menambah 1 (atau mengurangi 1
+pada `rev`) dari nilai counter saat itu, jadi body boleh mengubah counter
+dan perubahannya ikut dihitung:
+
+```rupa
+for i = 0; i < 5 {
+    i += 2
+    print(i)    // 2, lalu 5
+}
+print(i)        // 6
 ```
 
 Mundur:
@@ -43,6 +56,16 @@ Mundur:
 rev i = 10; i > 0 {
     print(i)
 }
+```
+
+Arah loop tidak bisa diubah: `for` selalu maju, `rev` selalu mundur.
+`for` hanya menerima condition `<` atau `<=`. `rev` hanya menerima `>`
+atau `>=`. Operator yang berlawanan arah adalah `SyntaxError`, bukan
+loop yang dibalik diam-diam:
+
+```rupa
+for i = 0; i > 5 { }     // ❌ SyntaxError: 'for' counts up: use '<' or '<='
+rev i = 5; i <= 0 { }    // ❌ SyntaxError: 'rev' counts down: use '>' or '>='
 ```
 
 While loop:
@@ -156,8 +179,9 @@ for i < 10 {}
 print(i)        // ❌ ReferenceError: i is not defined
 ```
 
-Bila variabel **sudah dideklarasikan**, ia tetap hidup setelah loop dengan
-nilai akhirnya (`for` = bound, `rev` = nilai pertama yang gagal kondisi):
+Bila variabel **sudah dideklarasikan** (termasuk lewat `for i = 0; …`),
+ia tetap hidup setelah loop dengan nilai akhirnya = nilai pertama yang gagal
+kondisi (mis. `for i = 0; i < 10` → 10):
 
 ```rupa
 i = 0

@@ -121,6 +121,25 @@ println()                           // hanya newline
 Newline manual tetap dihitung: `println("hi\n")` = dua newline. Detail
 pola format, stream, dan color ada di [print](print.md#println--newline-otomatis).
 
+## printlog(...)
+
+Kirim log ke console browser seperti `console.log()`. Di server, log
+tidak ditulis ke stdout; ia masuk antrean `rupa.dom` lalu dikirim ke
+browser sebagai script `log` (`console.log`). Argumen mengikuti pola
+`println` (multi-arg dan printf-style), tanpa newline. Return `null`.
+
+```rupa
+printlog("hello")                 // console.log("hello")
+printlog("a", 1, true)            // console.log("a 1 true")
+printlog("%d + %d = %d", 1, 2, 3) // console.log("1 + 2 = 3")
+printlog()                        // console.log("")
+```
+
+Pada handler event, log dikirim lewat `dom.responseJson()` berjalan
+tanpa reload. Pada render dokumen penuh, `renderDocument` menyisipkan
+tag `<script>console.log(...)</script>` dari antrean (bila aplikasi
+belum memanggil `dom.renderScripts()` sendiri).
+
 ## sizeof(TypeName)
 
 Ukuran representasi tipe dalam byte. Argumennya **nama tipe**, bukan value

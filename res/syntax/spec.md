@@ -213,8 +213,10 @@ hasilnya portabel di akar domain maupun subpath.
 
 `build.rp` tetap didukung sebagai escape hatch untuk emisi custom; ia
 hanya dipakai bila `serve.rp` bukan app-style (`http.createServer`).
-Tanpa `build.rp` maupun serve.rp app, entry `app/main.rp` dijalankan
-sekali seperti sebelumnya.
+Tanpa `build.rp` maupun serve.rp app, halaman server default di-crawl
+seperti `rupa go dev`: `/` dari entry `app/main.rp` (atau `main.rp`),
+path lain dari `app/<path>.rp`, plus fallback aset statis di akar
+project.
 
 Target tidak perlu ditulis — dibaca dari `target:` di `.spec`
 (`rupa go web dev` juga masih diterima).

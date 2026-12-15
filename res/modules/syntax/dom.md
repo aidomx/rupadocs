@@ -103,8 +103,10 @@ langsung terpasang di node tersebut.
 | `script(name, message)` | Antrekan script untuk host browser; tanpa menulis HTML |
 | `takeScripts()` | Ambil dan kosongkan antrean script |
 | `renderScripts()` | Tag `<script>` untuk antrean (render dokumen penuh) |
+| `html(target, value)` | Ganti elemen marker dengan HTML baru (patch `outerHTML`) |
+| `patchesHtml()` | HTML pengganti terakhir per marker `{marker, html}` |
 | `patches()` | Nilai teks terakhir per marker `{marker, text}` |
-| `responseJson()` | JSON `{patches, scripts}` untuk respons event tanpa reload |
+| `responseJson()` | JSON `{patches, html, scripts}` untuk respons event tanpa reload |
 | `browserSource()` | Sumber host DOM browser (JavaScript) |
 | `handlers()` | Handler dari marker `@event:target` sebagai `{marker, event, handler}` |
 | `dispatch(target, event, payload)` | Memanggil handler marker yang cocok; mengembalikan jumlah handler |
@@ -183,11 +185,17 @@ handleAlert(e: Event) {
 
 Pada render dokumen penuh, `dom.renderScripts()` mengembalikan tag script
 (sehingga layout cukup memakai `{{{scripts}}}`). Pada alur event browser,
-`dom.responseJson()` mengirim patch teks dan script sebagai JSON:
+`dom.responseJson()` mengirim patch teks, HTML pengganti, dan script sebagai JSON:
 
 ```json
-{"patches":[{"marker":"@count","text":"1"}],"scripts":[{"name":"alert","message":"Halo dari Rupa"}]}
+{"patches":[{"marker":"@count","text":"1"}],"html":[{"marker":"@list","html":"<div id=\"@list\">…</div>"}],"scripts":[{"name":"alert","message":"Halo dari Rupa"}]}
 ```
+
+Form `POST` ber-`action` yang punya field `event` dikirim lewat `fetch`
+beserta field lain (mis. `id`, `worklist`); patch `html` mengganti elemen
+marker lewat `outerHTML`, sehingga daftar bisa ditambah/diubah/dihapus tanpa
+reload. `dom.html("@list", renderAll(r.id.list, slots))` cukup diisi elemen
+lengkap dengan marker yang sama.
 
 `dom.browserSource()` mengembalikan JavaScript host browser. Host itu
 memasang adapter DOM asli (`query`, `text`, `attr`, `on`, class, `alert`),
