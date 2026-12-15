@@ -120,7 +120,7 @@ tidak ditemukan, sehingga binding tidak membuat program berhenti.
 ## Handler marker `@event:target`
 
 Selain `dom.on`, handler event dapat dideklarasikan langsung di sumber Rupa
-dengan marker. Target marker adalah nama elemen view tanpa `@`:
+dengan marker. Bentuk lama memakai id marker tanpa `@`:
 
 ```rupa
 @onclick:abc
@@ -135,15 +135,39 @@ handleClick(e: Event) {
 
 Prefix `on` dibuang menjadi nama event: `@onclick` → `click`,
 `@onsubmit` → `submit`. Marker tanpa prefix itu memakai namanya apa adanya.
-Handler menerima payload event dari pemanggil. `hydrate()` ikut memasang
-handler ini ke host (untuk host yang punya DOM), sedangkan
-`dispatch(target, event, payload)` dipakai host server yang menerima event
-lewat request — inilah jalur yang dipakai runtime browser otomatis.
+
+Target berkutip adalah selector CSS apa adanya — berguna saat id marker
+tidak unik atau elemen tidak punya id:
+
+```rupa
+@onclick: ".card"
+handleCard(e: Event) { ... }
+
+@onclick: "#picker"
+handlePicker(e: Event) { ... }
+
+@onclick: "button.primary"
+handlePrimary(e: Event) { ... }
+```
+
+Tanpa kutip, `abc.class` berarti `id="@abc"` + class `.class`, sedangkan
+`.card`/`#id` tetap selector CSS. Handler menerima payload event dari
+pemanggil. `hydrate()` ikut memasang handler ini ke host (untuk host yang
+punya DOM), sedangkan `dispatch(target, event, payload)` dipakai host
+server yang menerima event lewat request — inilah jalur yang dipakai
+runtime browser otomatis.
 
 ```rupa
 dom.dispatch("@abc", "click", { type: "click" })   // 1 bila handler jalan
 dom.dispatch("abc", "click", { type: "click" })    // marker sama
+dom.dispatch(".card", "click", { type: "click" })  // selector class
 ```
+
+`dom.eventTargets()` mengembalikan metadata ringan
+`[{ target, selector, event }]` (tanpa function handler) yang disisipkan
+`renderDocument` ke halaman; `dom.eventTargetsJson()` adalah versi JSON-nya.
+Browser mencocokkan klik dengan `selector`, lalu mengirim `target` kembali
+ke server.
 
 ## Script dan update tanpa reload
 
@@ -167,9 +191,10 @@ Pada render dokumen penuh, `dom.renderScripts()` mengembalikan tag script
 
 `dom.browserSource()` mengembalikan JavaScript host browser. Host itu
 memasang adapter DOM asli (`query`, `text`, `attr`, `on`, class, `alert`),
-menangkap klik elemen ber-id `@...` dan submit form `action="/event"`,
-mengirim marker lewat `fetch` (dengan `Accept: application/json`), lalu
-menerapkan patch ke node yang sudah ada — tanpa reload. Script dijalankan
+mencocokkan klik dengan selector dari `window.__rupaTargets` (atau id
+`@...` lama sebagai fallback), dan menangkap submit form `action="/event"`.
+Target dikirim lewat `fetch` (dengan `Accept: application/json`), lalu
+patch diterapkan ke node yang sudah ada — tanpa reload. Script dijalankan
 dengan nama yang sama; `alert` langsung memanggil `window.alert`.
 
 Sumber itu tidak perlu disajikan sendiri: `renderDocument(...)`

@@ -226,7 +226,7 @@ renderHtml("<p>Halo {{nama}}</p>", { nama: "Rupa" })
 ### Marker event — `@event:target`
 
 Handler event client dapat dideklarasikan di sumber Rupa dengan marker yang
-merujuk id elemen. Target ditulis tanpa `@`:
+merujuk elemen. Bentuk lama memakai id marker tanpa `@`:
 
 ```rupa
 @onclick:abc
@@ -240,13 +240,29 @@ handleClick(e: Event) {
 ```
 
 `@onclick:abc` berarti event `click` untuk elemen `id="@abc"` (prefix `on`
-dibuang). Marker membungkus function berikutnya; function tetap dapat
+dibuang). Target juga boleh memakai selector CSS dengan tanda kutip, sehingga
+tidak bergantung pada id yang unik:
+
+```rupa
+@onclick: ".card"
+handleCard(e: Event) { ... }
+
+@onclick: "#picker"
+handlePicker(e: Event) { ... }
+
+@onclick: "button.primary"
+handlePrimary(e: Event) { ... }
+```
+
+Tanpa kutip, `abc.class` adalah sugar untuk `id="@abc"` + class `.class`,
+dan `.card` tetap dianggap selector class. Target berkutip adalah selector
+CSS apa adanya. Marker membungkus function berikutnya; function tetap dapat
 dipanggil biasa. Registry handler dibaca oleh `rupa.dom` lewat
-`dom.handlers()` / `dom.dispatch()`. Saat `renderDocument(...)
-menghasilkan dokumen yang memuat marker tersebut, runtime browser
-(penangkap event) disisipkan otomatis — tidak ada tag `<script>` atau
-route `/dom.js` yang perlu ditulis aplikasi. Semantik lengkap ada di
-[dom](../modules/syntax/dom.md).
+`dom.handlers()` / `dom.dispatch()`. Saat `renderDocument(...)`
+menghasilkan dokumen yang memuat handler tersebut, metadata target dan
+runtime browser (penangkap event) disisipkan otomatis — tidak ada tag
+`<script>` atau route `/dom.js` yang perlu ditulis aplikasi. Semantik
+lengkap ada di [dom](../modules/syntax/dom.md).
 
 ### renderAll / renderDocument — banyak slot
 
@@ -326,6 +342,10 @@ Atribut:
   `res/styles/global.css`, `res/global.*`, dst. File `.css` menjadi
   `<link rel="stylesheet">`; file `.rpx` di-build menjadi `<style>`
   inline.
+- `favicon` — menambahkan `<link rel="icon" …>` di `<head>`. Nilai boleh
+  URL biasa/data URI, atau pasangan atribut `key:value`:
+  `favicon="/icon.ico"`, `favicon="href:data,"`, atau
+  `favicon="rel:apple-touch-icon, href:/apple.png, sizes:180x180"`.
 - `components=[…]` — isi `<body>`:
   - `"button"` → seluruh `res/components/button.rpx`;
   - `"button#abc"` → sugar untuk `{button: {id: "@abc"}}`;
