@@ -17,8 +17,8 @@
 | Testing           | 10 kategori, semua lulus                          |
 | Documentation     | Ditulis markdown di `rupadocs/res`, dibangun Rupa   |
 
-Testing terakhir: syntax **66/66**, AST **8/8**, IR **66/66**, IR exec
-**66/66**, execution **39/39**, REPL **21/21**, semantic **6/6**,
+Testing terakhir: syntax **68/68**, AST **8/8**, IR **68/68**, IR exec
+**68/68**, execution **41/41**, REPL **21/21**, semantic **6/6**,
 formatter **3/3**, codegen **19/19**. Stress: **3/3**.
 
 ---
@@ -29,9 +29,10 @@ formatter **3/3**, codegen **19/19**. Stress: **3/3**.
 
 Literal, Print, Assignment, Expression, String (termasuk interpolasi
 `{expr}` dan `{{expr}}`), Array, Object, If/Else, Block, Function,
-Return, Loop (while/for-init/rev), Case, Call, Struct, Enum, Annotation,
+Return, Loop (while/for-init/rev/step), Case, Call, Struct, Enum, Annotation,
 Update/Increment (compound `+=` dst.), Import, Export, Control Flow,
-Fallback, Then, Member Access, Comment, Class (termasuk `class main`).
+Fallback, Then, Try/Catch (`try { ... } catch(error) { ... }`), Destructuring,
+Member Access, Comment, Class (termasuk `class main`).
 
 | Fitur | Catatan |
 | ----- | ------- |
@@ -41,9 +42,11 @@ Fallback, Then, Member Access, Comment, Class (termasuk `class main`).
 | Enum | Member eksplisit + auto-increment |
 | Ternary | `cond ? a : b`, pipe `c \| v \| else`, cascade `c -> v \| else` |
 | Loop for-init | `for i = 0; i < 10 {` / `rev i = 10; i > 0 {` |
+| Loop step | `for i = 0; i < 10; i += 2 {` (step ganti +1/-1) |
 | Print pola 3 & 4 | printf-style, stream target `print(stderr, …)` |
 | Color | Hex literal `#rgb`/`#rrggbb`, `U_RED`, enum member `color` |
 | Statement satu baris | `x = 1; y = 2` dan `x = 1, y = 2` |
+| Destructuring | `[a, b] = arr`, `{name, age} = obj`, `{key: var}`, `...rest` |
 | Loop binding | `for i < 10 {}` tanpa deklarasi; `i` undefined setelah loop |
 | pub | `pub f() {}` / `pub x = 10`; default private |
 | Namespace file-level | `namespace user` tanpa blok; member private → PrivateError |
@@ -61,13 +64,12 @@ Fallback, Then, Member Access, Comment, Class (termasuk `class main`).
 
 ### ❌ Belum Tersedia
 
-For loop penuh (segmen increment), Destructuring, Try/Catch,
-Generator/Iterator, Decorator.
+Generator/Iterator lazy — `yield` sudah ada sebagai gula array; belum lazy.
 
-Try/Catch dicek ulang: belum ada di lexer (tidak ada keyword), grammar,
-AST, interpreter, maupun IR — jadi memang belum didukung. Belum ada
-desain/rencana implementasinya; penanganan error saat ini lewat status
-`ERROR` pada promise dan `fallback`/`then`.
+Penanganan error lain tetap lewat status `ERROR` pada promise dan
+`fallback`/`then`. `try`/`catch` menangkap error runtime: statement di
+dalam `try` berhenti pada error pertama, pesannya di-bind ke variable
+catch, lalu program lanjut setelah `catch`.
 
 ---
 
@@ -130,10 +132,9 @@ round-trip, self-heal import, conditional assign; self-check 3/3.
 Interactive REPL, line numbers, indentation, command, multiline input,
 backspace rollback, history; editor TUI di `core/src/editor/`.
 
-### 🔨 Dalam Pengembangan
-
-Bracket pair matching pada indentasi nested (lihat
-`tests/repl/repl_struct.rp`).
+Indentasi nested mengikuti pasangan bracket: baris yang dimulai `}`
+turun satu level dan sejajar dengan `{` pembukanya (0 spasi untuk blok
+terluar), dihitung ulang tiap refresh display.
 
 ---
 
@@ -160,11 +161,11 @@ Cakupan codegen untuk seluruh fitur bahasa (suite `tests/codegen/`).
 
 | Suite      | Jumlah | Status |
 | ---------- | ------ | ------ |
-| syntax     | 66     | PASS   |
+| syntax     | 68     | PASS   |
 | ast        | 8      | PASS   |
-| ir         | 66     | PASS   |
-| irexec     | 66     | PASS   |
-| exec       | 39     | PASS   |
+| ir         | 68     | PASS   |
+| irexec     | 68     | PASS   |
+| exec       | 41     | PASS   |
 | repl       | 21     | PASS   |
 | semantic   | 6      | PASS   |
 | stress     | 3      | PASS   |
@@ -210,5 +211,4 @@ atau fitur baru di `rupamod/`, `bade/src/`, dan `core/src/`.
 
 ### Low
 
-- For loop penuh (segmen increment)
 - Package registry / version pinning

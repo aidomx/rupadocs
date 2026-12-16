@@ -69,6 +69,17 @@ print(toString(true))   // "true"
 print(toString(null))   // "null"
 ```
 
+## random()
+
+Mengembalikan angka acak `decimal` di rentang `0 <= x < 1`. Sumber acaknya
+`/dev/urandom` (fallback `rand()` bila tidak tersedia), cocok untuk ID,
+nonce, atau token session. Tidak menerima argumen.
+
+```rupa
+x = random()
+print(x >= 0 && x < 1)   // true
+```
+
 ## modhelp(module?, NO_PRETTY?)
 
 Introspeksi modul stdlib bawaan dan cetak hasilnya sebagai JSON. Tanpa

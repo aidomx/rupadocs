@@ -29,14 +29,24 @@ rev i > 0 {
 }
 ```
 
-Header panjang — init;condition (gaya C-style terbatas, tanpa segmen
-increment):
+Header panjang — init;condition atau init;condition;step (gaya C-style):
 
 ```rupa
 for i = 0; i < 10 {
     print(i)
 }
 ```
+
+Segmen ketiga = step tiap iterasi. Step GANTI tambahan bawaan (+1 pada
+`for`, -1 pada `rev`), jadi `i += 2` melompat 2, bukan 3:
+
+```rupa
+for i = 0; i < 5; i += 2 {
+    print(i)    // 0, 2, 4
+}
+```
+
+`;` penutup di akhir segmen step boleh ditulis (`i += 2; {`).
 
 Counter loop adalah variable biasa. Loop menambah 1 (atau mengurangi 1
 pada `rev`) dari nilai counter saat itu, jadi body boleh mengubah counter

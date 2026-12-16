@@ -42,6 +42,7 @@ settings:
   - dbname: app
   - dbuser: -
   - dbpass: -
+  - secretKey: -
   - vps:
     - settingan vps
 ```
@@ -62,11 +63,26 @@ password salah** (tidak jalan dengan nilai default).
 
 ### settings: database dan server
 
-Kredensial database (`dbhost/dbport/dbname/dbuser/dbpass`) dan server
+Kredensial database (`dbhost/dbport/dbname/dbuser/dbpass`), `secretKey`
+(kunci rahasia aplikasi, mis. untuk modul `session`), dan server
 (`host/port/protocol`, daftar `vps`) hidup di section `settings:`.
 Inilah alasan utama enkripsi: `.spec` yang mengandung kredensial asli
 tidak boleh terbaca sembarangan — kasus yang sama dengan `.env` yang
 tidak sengaja ter-upload.
+
+`settings.secretKey` diekspos ke user code sebagai
+`spec.settings.secretKey` (string, atau `null` bila kosong/`-`). Contoh:
+
+```rupa
+import spec from rupa
+import session from rupa
+
+token = session.createSession("alice", 3600) // key dari .spec
+```
+
+Enkripsi `.spec` melindungi nilai di disk, bukan saat runtime: kode
+Rupa tetap bisa membaca `spec.settings.secretKey`. Jangan cetak nilainya
+ke log atau respons.
 
 ### hot.* — hot reload `rupa go dev`
 
@@ -188,6 +204,8 @@ print(spec.view.engine)   // "rpx" / "markdown"
 print(spec.viewEngine)    // bentuk datar, nilai yang sama
 print(spec.build.dest)    // folder tujuan emisi statis (absolut)
 print(spec.build.base)    // prefix 404, mis. "/rupadocs/" atau "/"
+print(spec.settings.host) // dari .spec.settings.host
+// spec.settings.secretKey -> string, atau null bila tidak diisi
 ```
 
 Di luar `rupa go`, `spec.root` bernilai `null`. `print(spec)` ditolak
