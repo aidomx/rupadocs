@@ -48,6 +48,31 @@ Program:
         Identifier: i
 ```
 
+## Infinite loop
+
+Source:
+
+```rupa
+for _ {
+    print("x")
+}
+```
+
+AST:
+
+```rupa
+Program:
+  Loop: for
+    Body: Block
+      Print:
+        String: "x"
+```
+
+`for _` dan `rev _` tidak punya Condition (`condition = -1`); wildcard
+`_` bukan variable. Bentuk `:` dan blok sama-sama diterima. `rev _`
+tetap loop tanpa kondisi; arah mundur ditulis manual lewat counter
+(mis. `j -= 1` lalu `break` saat `j == 0`).
+
 ## While loop
 
 Source:

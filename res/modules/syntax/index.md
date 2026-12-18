@@ -40,6 +40,8 @@ diekspos lewat `import … from rupa`.
 | [view](view.md)         | `import resources as r, render from rupa.view` | view engine: marker `id="@name"` dari `res/`, halaman `.md` (`view.engine`) |
 | [dom](dom.md)           | `import dom from rupa.dom`                     | binding DOM + hydration: query, text, attr, event, class, bindText, dispatch |
 | [session](session.md)   | `import session from rupa`                     | signed cookie: createSession, readSession, cookieValue, setCookieHeader |
+| [moment](moment.md)     | `import moment from rupa.moment`               | waktu: class Moment, timeAgo, delta, countdown, expired, schedule |
+| [paint](paint.md)       | `import paint from rupa`                       | image, fill, pixel, line, rect, frame, circle, ring, savePng, saveBmp, save, free |
 
 Sintaks import/export lengkap: [Syntax — Import](../../syntax/import.md),
 [Syntax — Export](../../syntax/export.md). Grammar implementasi:

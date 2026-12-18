@@ -88,6 +88,27 @@ while x < 10 {
 }
 ```
 
+Infinite loop — `for _` dan `rev _` berjalan tanpa kondisi sampai
+`break`, `return`, atau batas iterasi runtime. Keduanya satu paket:
+apa yang didukung untuk `for _` juga didukung untuk `rev _`. Bentuk
+blok dan `:` satu baris sama-sama berlaku:
+
+```rupa
+for _ {
+    if selesai: break
+}
+
+j = 10
+rev _ {
+    j -= 1
+    if j == 0: break
+}
+```
+
+`_` adalah wildcard, bukan variable loop, jadi tidak ada binding yang
+dibuat atau dilepas. Karena tanpa kondisi, arah `rev` diatur oleh
+counter manual: turunkan nilainya dan `break` saat sudah mencapai 0.
+
 Iterasi elemen array (`for in`):
 
 ```rupa
