@@ -1,8 +1,8 @@
 # Paint Module
 
 Modul `paint` menggambar raster 2D (RGBA) dan menyimpan hasilnya ke PNG
-atau BMP. Implementasi gambar ada di library C++ `graphic`
-(`graphic/src/graphic.cpp`), lalu dibungkus modul native `paint`
+atau BMP. Implementasi gambar ada di library C++ `multimedia`
+(`multimedia/src/graphic/graphic.cpp`), lalu dibungkus modul native `paint`
 (`bade/src/paint.c`) lewat C ABI `graphic.h`. Rupa hanya menjadi scripting
 layer.
 
