@@ -51,9 +51,14 @@ Menghasilkan di `dist/`:
 | `index.html` | shell halaman + `<script type="module">` |
 | `manifest.json` | ukuran file, build id, flag `dev`/`reload`, jumlah file JS aplikasi/generated |
 
-Audit yang dicetak mencakup `source js files : 0` dan
-`status : PASS (0% JavaScript aplikasi)`. Audit masih menghitung artefak
-generated; pemindaian source JS rekursif/`--audit-js` belum ada.
+Audit yang dicetak mencakup `source js files : N` dan
+`status : PASS/FAIL`. Audit memindai file `.js`/`.mjs`/`.cjs` di root
+proyek secara rekursif (lewati `dist`, `.git`, `node_modules`). Tambahkan
+flag `--audit-js` agar build gagal (exit 1) bila source punya file JS:
+
+```sh
+bin/rupa go build --audit-js
+```
 
 ## Contoh
 
@@ -70,10 +75,11 @@ satu tombol. Semua logika dan event ditulis di Rupa.
 ## Builtin host (target WASM)
 
 Backend Track B memetakan builtin berikut ke import `rupa_host.*`. Bila
-program memakai salah satu builtin host, module mengimpor 28 fungsi
-`rupa_host` (17 DOM + 11 platform) di samping 2 import WASI (total 30);
-program WASI murni tetap hanya 2 import sehingga bisa dijalankan wasmtime
-tanpa stub. Import DOM/platform belum didukung `--target wasm32-c`.
+program memakai salah satu builtin host, module mengimpor 30 fungsi
+`rupa_host` (17 DOM + 11 platform + 2 network) di samping 2 import WASI
+(total 32); program WASI murni tetap hanya 2 import sehingga bisa
+dijalankan wasmtime tanpa stub. Import DOM/platform belum didukung
+`--target wasm32-c`.
 
 ### DOM
 
@@ -109,6 +115,8 @@ tanpa stub. Import DOM/platform belum didukung `--target wasm32-c`.
 | `timerSet(delayMs, fn)` | jadwalkan `fn`; hasil id timer |
 | `timerClear(id)` | batalkan timer |
 | `queueMicrotask(fn)` | jadwalkan microtask |
+| `netFetch(url, fn)` | fetch GET; hasil id request; `fn(status, body)` dipanggil saat selesai (`status=0` bila gagal jaringan) |
+| `netAbort(id)` | batalkan `netFetch` aktif; handler tidak dipanggil |
 
 Contoh counter:
 
@@ -129,30 +137,48 @@ domOn(btn, "click", () => {
 })
 ```
 
-Handler harus fungsi tanpa argumen; payload event belum diteruskan.
+Handler event harus fungsi tanpa argumen; payload event belum diteruskan.
+Handler `netFetch` menerima `(status, body)`. Contoh:
+
+```rupa
+req = netFetch("/data.json", (status, body) => {
+  println("status=%d body=%s", status, body)
+})
+// batalkan bila perlu: netAbort(req)
+```
+
 String hasil `storageGet`/`navCurrent` dibatasi buffer WASM 4096 byte
 (dipotong bila lebih panjang).
 
 ## Batas saat ini
 
 - Subset bahasa mengikuti backend WASM Track B: scalar, string, array/
-  object dasar, kontrol alur, fungsi, closure, `print`/format string.
-  Class/struct/module dan enum `color`/non-literal belum didukung dan
+  object dasar, kontrol alur, fungsi, closure, `print`/format string,
+  stream `print(stdout, ...)`, class/struct dasar, import modul lokal,
+  dan variabel string bertipe (`IR_STRSLOT_GET`/`SET`). Enum
+  `color`/non-literal, `sizeof`, `new T(n)`, dan modul stdlib `rupa.*`
   gagal dengan pesan error jelas.
-- `fetch`/resume async, event payload/delegation penuh, reactive WASM,
-  template `.rpx`, GC mark-sweep, dan `rupa test wasm` belum ada.
+- `netFetch` callback GET + `netAbort(id)` sudah ada; opsi method/header/
+  body dan promise/`await` di WASM belum. Reactive WASM, template `.rpx`,
+  hydration `hydrate(template, scope)`, GC mark-sweep, dan event payload
+  penuh belum ada. `rupa test wasm` sudah ada (17/17 hijau).
 - `domBatchBegin`/`domBatchEnd` mengantre mutasi DOM di bridge (belum
-  memakai scheduler reactive/`requestAnimationFrame`); listener disimpan
-  di `WeakMap` per node/event. Handler WASM dibatasi tabel 1024 sel.
+  memakai scheduler reactive/`requestAnimationFrame`). Delegasi event
+  memakai satu listener root per jenis event; handler WASM dibatasi tabel
+  1024 sel.
 - `domQuery`, `domCreate`, dan builtin host lain khusus target Track B;
   `--target wasm32-c` belum mendukungnya.
 - `rupa go dev` memakai polling (400 ms + settle) untuk watch, bukan
-  inotify; reload otomatis hanya aktif saat `hot.reload` (default true).
+  inotify; reload otomatis hanya aktif saat `hot.reload` (default true)
+  dan sudah dikonfirmasi jalan di browser (Firefox dan Chrome 159).
 - Bridge memakai `fetch().arrayBuffer()` + `WebAssembly.instantiate`,
-  belum `WebAssembly.instantiateStreaming`; ukuran contoh `experiment/
-  webwasm` 11438 B mentah / 3201 B gzip (< 8 KB gzip).
+  belum `WebAssembly.instantiateStreaming`; ukuran contoh
+  `experiment/webwasm`: `app.wasm` 14657 B / ~5.4 KB gzip,
+  `rupa-host.js` 15142 B / ~4.2 KB gzip (< 8 KB gzip).
 - `wasm: true` khusus client Track B; proyek server `serve.rp` tetap
   memakai jalur SSR biasa.
 - Uji otomatis host/bridge ada di `tests/wasm/host/` (`run_host.mjs`,
-  `run_bridge.mjs`) memakai mock Node + DOM palsu; uji browser nyata
-  (Chrome/Firefox/Safari) belum dilakukan di mesin ini.
+  `run_bridge.mjs`, `bench_boundary.mjs`, `bench_update.mjs`,
+  `check_budget.mjs`) memakai mock Node + DOM palsu. Counter dan reload
+  otomatis sudah dicoba di Firefox ESR 153.9.0esr dan Chrome 159.0.8154.112;
+  Safari belum diuji.

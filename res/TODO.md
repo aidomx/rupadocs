@@ -1,7 +1,7 @@
 # TODO — Rupa Language
 
 > Status fitur: siap, dalam pengembangan, belum ada.
-> Terakhir diperbarui: 9 Desember 2026.
+> Terakhir diperbarui: 20 Desember 2026.
 
 ---
 
@@ -13,13 +13,19 @@
 | Standard Library  | 17 modul native C + 6 package Rupa                  |
 | Module System     | Import/export, namespace, policy, alias path siap   |
 | REPL & Editor     | REPL dan editor TUI jalan                           |
-| Compiler          | IR default, codegen C siap; `rupa go build` siap    |
-| Testing           | 10 kategori, semua lulus                          |
+| Compiler          | IR default, codegen C + WASM siap (subset); `rupa go build` siap |
+| Testing           | 11 kategori; `wasm` 17/17, suite lain sesuai catatan |
 | Documentation     | Ditulis markdown di `rupadocs/res`, dibangun Rupa   |
 
-Testing terakhir: syntax **68/68**, AST **8/8**, IR **68/68**, IR exec
-**68/68**, execution **41/41**, REPL **21/21**, semantic **6/6**,
-formatter **3/3**, codegen **19/19**. Stress: **3/3**.
+Testing terakhir (9 Des 2026, suite selain wasm): syntax **68/68**, AST
+**8/8**, IR **68/68**, IR exec **68/68**, execution **41/41**, REPL
+**21/21**, semantic **6/6**, formatter **3/3**, codegen **19/19**.
+Stress: **3/3**. Tambahan 20 Des 2026: `rupa test wasm` **17/17**
+(16 differential Track B/A vs interpreter, termasuk `stream.rp` dan
+`string_slot.rp`, + `unsupported.rp` expect-fail),
+`reactive.rp`/`dom.rp`/`view_render.rp` lulus. Uji mock host/bridge
+(`tests/wasm/host/`) dan pemeriksa budget `check_budget.mjs` lulus;
+CI `.github/workflows/wasm.yml` ditambahkan.
 
 ---
 
@@ -84,10 +90,11 @@ catch, lalu program lanjut setelah `catch`.
 [modules/syntax](modules/syntax/index.md) dan
 [modules/grammar](modules/grammar/index.md).
 
-### ✅ Package Rupa (6)
+### ✅ Package Rupa (8)
 
-`sys`, `fs`, `math`, `database`, `view`, `markdown` — ditulis murni dengan
-Rupa di `rupamod/`, dikemas ke `modules/rupa_modules.tar` saat build.
+`sys`, `fs`, `math`, `database`, `view`, `markdown`, `reactive`, `dom` —
+ditulis murni dengan Rupa di `rupamod/`, dikemas ke
+`modules/rupa_modules.tar` saat build.
 
 Di luar hitungan: rupamemory (`sizeof`, blok ops `ccpy`/`cmove`/`cset`,
 keluarga `dup`) adalah builtin global tanpa import. Alokasi satu pintu
@@ -146,6 +153,18 @@ terluar), dihitung ulang tiap refresh display.
   IR; interpreter AST tetap tersedia sebagai fallback.
 - Codegen C (`core/src/compiler/codegen/c.c`): `rupa <file.rp> -o <bin>`
   meng-emit C lalu mengompilasinya menjadi binary.
+- Backend WebAssembly: `rupa <file.rp> --target wasm32 -o out.wasm`
+  (Track B, encoder biner mandiri, tanpa clang) dan `--target wasm32-c`
+  (Track A, C standalone + clang wasm32-wasi). Alias `--backend=wasm` dan
+  `--no-cc`. Subset: nilai inti, aritmetika, kontrol, fungsi, closure,
+  enum konstan, class/struct, import modul lokal, host ABI DOM/platform
+  (`--target wasm32`). Fitur di luar subset (`sizeof`, `new T(n)`, try,
+  async, modul stdlib `rupa.*`, enum `color`) ditolak dengan error jelas.
+- Web client WASM: `rupa go build`/`dev` pada proyek `.spec` dengan
+  `wasm: true` menghasilkan `dist/app.wasm`, `dist/rupa-host.js`,
+  `dist/index.html`, `dist/manifest.json`; `--audit-js` memindai source
+  `.js/.mjs/.cjs` rekursif dan template bridge ditolak bila memuat
+  `eval`/`Function`.
 - `rupa go build` meng-emit situs statis otomatis dari route `serve.rp`
   (app-style): route di-crawl dari `/`, HTML ditulis sebagai
   `<path>/index.html`, aset ikut, `404.html` dari `app.notFound()`. Tujuan
@@ -171,9 +190,12 @@ Cakupan codegen untuk seluruh fitur bahasa (suite `tests/codegen/`).
 | stress     | 3      | PASS   |
 | fmt        | 3      | PASS   |
 | codegen    | 19     | PASS   |
+| wasm       | 15     | PASS   |
 
 Batch runner: `rupa test [kategori]`, `rupa -lt [kategori]` untuk daftar
 file, dan `rupa test <kategori> <n,n>` untuk memilih nomor file.
+Khusus `rupa test wasm`: differential backend WASM vs interpreter lewat
+wasmtime (butuh `wasmtime`; Track A butuh `clang`).
 Rincian: `rupa help test`.
 
 ---
@@ -208,6 +230,8 @@ atau fitur baru di `rupamod/`, `bade/src/`, dan `core/src/`.
 - Class lanjutan: closure penuh di method, `super`, `@created`, `@input`
 - `new string()` dan interaksi `const` × `del`
 - Cakupan codegen C untuk semua fitur (bandingkan dengan interpreter)
+- Backend WASM: GC mark-sweep, `sizeof`/`new T(n)`, module stdlib
+  `rupa.*`, reactive/template `.rpx`, async/fetch lanjutan
 
 ### Low
 

@@ -39,6 +39,8 @@ diekspos lewat `import … from rupa`.
 | [markdown](markdown.md) | `import markdown from rupa`                    | render, inline, escape (heading, list, tabel GFM, dsb.)               |
 | [view](view.md)         | `import resources as r, render from rupa.view` | view engine: marker `id="@name"` dari `res/`, halaman `.md` (`view.engine`) |
 | [dom](dom.md)           | `import dom from rupa.dom`                     | binding DOM + hydration: query, text, attr, event, class, bindText, dispatch |
+| [reactive](reactive.md) | `import signal, computed, effect from rupa.reactive` | signal, computed, effect, batch, scope, untrack, resource             |
+| [app](app.md)           | — (pola runtime server)                        | `http.createServer`, halaman `app/*.rp`, hydration `dom`                |
 | [session](session.md)   | `import session from rupa`                     | signed cookie: createSession, readSession, cookieValue, setCookieHeader |
 | [moment](moment.md)     | `import moment from rupa.moment`               | waktu: class Moment, timeAgo, delta, countdown, expired, schedule |
 | [paint](paint.md)       | `import paint from rupa`                       | image, fill, pixel, line, rect, frame, circle, ring, savePng, saveBmp, save, free |

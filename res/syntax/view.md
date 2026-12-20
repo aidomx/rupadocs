@@ -5,6 +5,10 @@ marker `id="@name"`, dipindai otomatis, dan dirender tanpa file template
 pernah ditulis ulang. Render dan parse dijalankan modul native `rupa.rpx`
 di balik API `rupa.view` yang sama; buffer antara tidak menumpuk arena GC.
 
+Template `.rpx` di halaman ini adalah template server. Untuk binding client
+yang tersedia dan batas compiler template client, lihat
+[Client Template](client-template.md).
+
 ```rupa
 import resources as r, render from rupa.view
 ```

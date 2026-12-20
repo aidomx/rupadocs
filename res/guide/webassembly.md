@@ -57,14 +57,19 @@ dianggap bug.
 `null`, number, decimal, boolean, string, array, object, variabel +
 `const`, aritmetika `+ - * / %` dan unary `-`, perbandingan, logika,
 `if`/loop/branch, fungsi + rekursi, member/index, `print`/`println`
-dengan format string `%s/%d/%i/%u/%x/%X/%o/%f/%F/%e/%E/%g/%G/%c/%%`,
-`check` tipe scalar, binding loop `for`/`rev`, enum konstan, top-level
-global lintas fungsi, dan closure tanpa/dengan capture (`IR_INTERP` +
-indirect call).
+dengan format string `%s/%d/%i/%u/%x/%X/%o/%f/%F/%e/%E/%g/%G/%c/%%` dan
+target stream `print(stdout, ...)`/`print(stderr, ...)`, `check` tipe
+scalar, binding loop `for`/`rev`, enum konstan, top-level global lintas
+fungsi, closure tanpa/dengan capture (`IR_INTERP` + indirect call),
+class/struct dasar (field, construct, method, `this`, `new`,
+`extends`/`super`/`@created`), import modul lokal relatif
+(`import x from ./file`, `pub`/`export *`/`export a, b`, alias `as`),
+serta variabel string bertipe (`IR_STRSLOT_GET`/`IR_STRSLOT_SET`).
 
-Fitur di luar subset (class/struct/module, enum `color`/non-literal,
-`IR_REALLOC`/`IR_FREE`/`IR_STRSLOT_*`) ditolak dengan pesan error yang
-menyebut opcode dan fungsi, tanpa menulis file output.
+Fitur di luar subset (`sizeof`, `new T(n)`, `try`, async/await, modul
+stdlib `rupa.*`, namespace/policy, enum `color`/non-literal,
+`IR_REALLOC`/`IR_FREE`) ditolak dengan pesan error yang menyebut opcode
+dan fungsi, tanpa menulis file output.
 
 ## Host ABI
 
@@ -81,36 +86,42 @@ ada di `maps/host-abi.md` dan panduan [Build Web](build-web.md).
 | `rupa_free` | `(ptr i32)` | free (stub) |
 | `rupa_gc` | `()` | trigger GC manual (stub) |
 | `rupa_dispatch` | `(handler_id i32)` | panggil handler event/timer/microtask dari host |
+| `rupa_resume` | `(handler_id i32, status i32, ptr i32, len i32)` | panggil callback `netFetch` dengan `(status, body)` |
 | `memory` | - | linear memory |
 
 ### Import
 
 - Program WASI murni hanya mengimpor
   `wasi_snapshot_preview1.fd_write` dan `wasi_snapshot_preview1.proc_exit`.
-- Bila program memakai builtin host Track B, module menambah 28 import
-  `rupa_host` (total 30 import):
-  - **DOM**: `dom_query`, `dom_create`, `dom_create_text`, `dom_set_text`,
-    `dom_set_attr`, `dom_remove_attr`, `dom_set_prop`, `dom_append`,
-    `dom_insert_before`, `dom_remove`, `dom_move`, `dom_add_event`,
-    `dom_remove_event`, `dom_focus`, `dom_scroll_into_view`,
-    `dom_batch_begin`, `dom_batch_end`.
-  - **Platform**: `log_write`, `storage_get`, `storage_set`, `nav_push`,
-    `nav_replace`, `nav_current`, `env_now_ms`, `env_random`, `timer_set`,
-    `timer_clear`, `queue_microtask`.
+- Bila program memakai builtin host Track B, module menambah 30 import
+  `rupa_host` (total 32 import):
+  - **DOM** (17): `dom_query`, `dom_create`, `dom_create_text`,
+    `dom_set_text`, `dom_set_attr`, `dom_remove_attr`, `dom_set_prop`,
+    `dom_append`, `dom_insert_before`, `dom_remove`, `dom_move`,
+    `dom_add_event`, `dom_remove_event`, `dom_focus`,
+    `dom_scroll_into_view`, `dom_batch_begin`, `dom_batch_end`.
+  - **Platform** (11): `log_write`, `storage_get`, `storage_set`,
+    `nav_push`, `nav_replace`, `nav_current`, `env_now_ms`,
+    `env_random`, `timer_set`, `timer_clear`, `queue_microtask`.
+  - **Network** (2): `net_fetch`, `net_abort`.
 
 Builtin Rupa untuk import host (Track B): `domQuery`, `domCreate`,
 `domText`, `domSetText`, `domSetAttr`, `domSetProp`, `domAppend`,
 `domInsertBefore`, `domRemove`, `domMove`, `domOn`, `domOff`, `domFocus`,
 `domScrollIntoView`, `domBatchBegin`, `domBatchEnd`, `logWrite`,
 `storageGet`, `storageSet`, `navPush`, `navReplace`, `navCurrent`,
-`nowMs`, `random`, `timerSet`, `timerClear`, `queueMicrotask`.
-`domQuery`/`domCreate`/`domText`/`storageGet`/`navCurrent`/`timerSet`
-mengembalikan nilai; sisanya effect tanpa hasil. Node DOM adalah handle
-integer; string hasil storage/nav memakai buffer 4096 byte (dipotong);
-handler disimpan di tabel heap 1024 sel dan dipanggil lewat
+`nowMs`, `random`, `timerSet`, `timerClear`, `queueMicrotask`,
+`netFetch`, `netAbort`.
+`domQuery`/`domCreate`/`domText`/`storageGet`/`navCurrent`/`timerSet`/
+`netFetch` mengembalikan nilai; sisanya effect tanpa hasil. Node DOM
+adalah handle integer; string hasil storage/nav memakai buffer 4096 byte
+(dipotong); handler disimpan di tabel heap 1024 sel dan dipanggil lewat
 `rupa_dispatch(handlerId)`.
 
-Import `net_fetch`/`net_abort` dan resume async belum diimplementasi.
+`netFetch(url, fn)` mengembalikan id request; `fn(status, body)` dipanggil
+lewat `rupa_resume` setelah selesai. `netAbort(id)` membatalkan request
+aktif sehingga handler tidak dipanggil. Opsi method/header/body serta
+promise/`await` belum tersedia.
 
 ## WASI vs browser
 
@@ -130,15 +141,31 @@ cd experiment/webwasm
 ../../bin/rupa go dev
 ```
 
+## Pengujian dan flag CLI
+
+```sh
+./bin/rupa test wasm                       # differential Track B/A vs interpreter
+./bin/rupa app.rp --backend=wasm -o out.wasm  # alias --target wasm32
+./bin/rupa app.rp --no-cc -o out.wasm      # paksa Track B tanpa clang
+```
+
+`rupa test wasm` menjalankan file top-level `tests/wasm/*.rp` dengan
+wasmtime dan membandingkan stdout + exit code dengan interpreter. File
+bertanda `wasm: expect-fail` wajib gagal di kedua track tanpa output.
+Saat ini 17/17 hijau: 16 file differential + `unsupported.rp` expect-fail.
+
 ## Batas saat ini
 
 - Belum ada GC mark-sweep (Track B masih bump heap; `rupa_free`/`rupa_gc`
   stub).
-- Belum ada reactive WASM, template `.rpx`, `fetch`/async resume, event
-  payload/delegation penuh, atau `rupa test wasm`.
+- Belum ada reactive WASM, template `.rpx`, atau `hydrate(template, scope)`
+  client; delegasi event root di bridge dan `rupa test wasm` sudah ada.
+- `netFetch` callback `(status, body)` + `netAbort(id)` tersedia; opsi
+  method/header/body, promise/`await`, dan payload event di handler belum.
 - `IR_CAST` baru menyalin nilai; `IR_MARK_PUB` hanya no-op.
-- Builtin host DOM/platform hanya Track B (`--target wasm32`); Track A
-  belum memetakannya.
+- Builtin host DOM/platform/network hanya Track B (`--target wasm32`);
+  Track A belum memetakannya.
 - Ukuran dan waktu mulai ada di `design/wasm.md`; target budget ada di
   `todos/5_12_2026.md`. Contoh `experiment/webwasm` saat ini:
-  `app.wasm` 14168 B / 5204 B gzip, bridge 11438 B / 3201 B gzip.
+  `app.wasm` 14657 B / ~5.4 KB gzip, bridge `rupa-host.js` 15142 B /
+  ~4.2 KB gzip (< 8 KB gzip), `source_js=0`, `generated_js=1`.

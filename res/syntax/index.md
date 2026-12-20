@@ -65,3 +65,8 @@ Dokumentasi grammar dan implementasi syntax dapat dilihat di [`grammar/`](../gra
 - [Spec](spec.md)
 - [Annotation](annotation.md)
 - [Print](print.md)
+
+## Reactive dan Client
+
+- [Reactive](reactive.md)
+- [Client Template](client-template.md)
