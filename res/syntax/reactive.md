@@ -1,8 +1,8 @@
 # Reactive
 
 Primitif reaktif Rupa tersedia lewat package `rupa.reactive`:
-`signal`, `computed`, `effect`, `batch`, `scope`, `untrack`, dan
-`resource`. API ini sinkron dan berjalan di interpreter serta backend
+`signal`, `computed`, `effect`, `batch`, `scope`, `untrack`, `resource`,
+dan `onCleanup`. API ini sinkron dan berjalan di interpreter serta backend
 native; link ke target WASM belum ada (lihat [Batas](#batas-saat-ini)).
 
 ```rupa
@@ -55,6 +55,11 @@ dalamnya: saat induk dijalankan ulang, anak lama dibuang lebih dulu, dan
 
 `scope(fn)` mengumpulkan semua effect yang dibuat di dalam `fn` (termasuk
 scope bersarang) dan mengembalikan satu fungsi `dispose()`.
+
+`onCleanup(fn)` mendaftarkan pembersihan lain (mis. listener host) ke
+owner aktif (effect atau scope), sehingga ikut berjalan saat re-run atau
+`dispose()`. Binding form `dom.bindValue`/`dom.bindChecked` memakai ini
+untuk melepas listener.
 
 ## batch dan untrack
 

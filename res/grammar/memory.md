@@ -124,7 +124,19 @@ list: number[] = new Number(8)
 
 `new Number(8)` tetap 8 elemen; `Number` adalah tipe elemen, dan
 `number[]` mencocokkan elemen `number`. Handle hasil `mc/mcc/remc`
-tidak membawa tipe elemen, jadi cocok untuk anotasi `ptr`.
+awalnya tidak membawa tipe elemen. Anotasi `T[]` memasang tipe itu
+pada handle mentah, sehingga indeks memakai ukuran elemen `T`:
+
+```rupa
+nums: number[] = mc(4 * sizeof(number))
+nums[0] = 11
+
+Point { x: number y: number }
+points: Point[] = mc(2 * sizeof(Point))
+points[0].x = 5
+```
+
+Tanpa anotasi `T[]`, handle `mc` tetap blok byte dan cocok untuk `ptr`.
 
 ## Akses isi handle
 

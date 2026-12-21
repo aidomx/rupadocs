@@ -68,6 +68,18 @@ rev i = 10; i > 0 {
 }
 ```
 
+Shorthand jumlah — hanya untuk literal angka. `for 3` dan `rev 3`
+memakai counter `i` tanpa menulis init/condition; ekuivalen dengan
+`for i = 0; i < 3` dan `rev i = 3; i > 0`. Bentuk blok dan `:` sama-sama
+berlaku:
+
+```rupa
+for 3: print(i)    // 0, 1, 2
+rev 3 {            // 3, 2, 1
+    print(i)
+}
+```
+
 Arah loop tidak bisa diubah: `for` selalu maju, `rev` selalu mundur.
 `for` hanya menerima condition `<` atau `<=`. `rev` hanya menerima `>`
 atau `>=`. Operator yang berlawanan arah adalah `SyntaxError`, bukan
@@ -126,6 +138,21 @@ for c in chars {
     print(c.name)
 }
 ```
+
+For-of berpasangan mengisi indeks dan elemen sekaligus; `rev ... of`
+membaca dari elemen terakhir:
+
+```rupa
+for k, v of chars {
+    print(k, v.name)
+}
+
+rev k, v of chars: print(k, v.name)
+```
+
+`k` adalah binding indeks (0..length-1) dan `v` binding elemen. Keduanya
+mengikuti aturan binding loop: yang belum ada dilepas setelah loop, yang
+sudah ada tetap hidup dengan nilai iterasi terakhir.
 
 ## Kapan digunakan?
 
@@ -193,12 +220,14 @@ while x < 5 {
 ## `for in` — iterasi array
 
 `for <nama> in <array>` mengisi `<nama>` dengan elemen array satu per
-satu. Iterable dievaluasi **sekali** saat loop mulai. `break` dan
-`continue` bekerja seperti loop lain. Iterable non-array = `TypeError`.
+satu. `for <indeks>, <nilai> of <array>` dan `rev <indeks>, <nilai> of
+<array>` mengisi dua binding sekaligus (indeks + elemen; `rev` mundur dari
+elemen terakhir). Iterable dievaluasi **sekali** saat loop mulai. `break`
+dan `continue` bekerja seperti loop lain. Iterable non-array = `TypeError`.
 
-Binding mengikuti aturan yang sama dengan loop range: bila `<nama>`
-belum ada sebelum loop, ia dilepas setelah loop; bila sudah ada, ia
-tetap hidup dengan nilai elemen terakhir.
+Binding mengikuti aturan yang sama dengan loop range: bila binding belum
+ada sebelum loop, ia dilepas setelah loop; bila sudah ada, ia tetap hidup
+dengan nilai iterasi terakhir.
 
 ## Binding variabel loop (sejak 2026-09-28)
 

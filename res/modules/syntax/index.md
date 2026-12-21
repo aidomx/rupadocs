@@ -21,6 +21,7 @@ diekspos lewat `import … from rupa`.
 | [collections](collections.md) | `import collections from rupa`           | map, filter, reduce, find, some, every, sum, unique, sort, chunk      |
 | [os](os.md)             | `import os from rupa`                          | exec, getcwd, getenv, chdir, mkdir, listdir, info                     |
 | [io](io.md)             | `import io from rupa`                          | input, toNumber                                                       |
+| [keyboard](keyboard.md) | `import keyboard from rupa`                    | key, readLine (raw terminal); global `ctrl`, `SIGINT`, `input`        |
 | [json](json.md)         | `import json from rupa`                        | stringify, parse                                                      |
 | [string](string.md)     | `import strings from rupa`                     | length, charCount, split, join, trim, replace, replaceAll, dsb.       |
 | [html](html.md)         | `import html from rupa`                        | escape (untuk menyisipkan teks ke markup)                             |

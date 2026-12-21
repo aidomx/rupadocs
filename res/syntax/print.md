@@ -102,19 +102,24 @@ Argumen pertama berupa string format, sisa argumen menjadi nilai konversinya:
 print('%s\n', 'hello');          // output: hello
 print('%d + %d = %d\n', 1, 2, 3); // output: 1 + 2 = 3
 print('hex=%x\n', 255);          // output: hex=ff
+
+p = mc(16)
+print('alamat=%p\n', p);         // output: alamat=0x...
+del(p)
 ```
 
 Konversi yang didukung:
 
 | Spec                        | Keterangan                                            | Contoh                    |
 | --------------------------- | ----------------------------------------------------- | ------------------------- |
-| `%s`                        | Semua tipe, di-stringify sejajar multi-arg            | `print('%s', [1, 2])`     |
+| `%s`                        | Semua tipe, di-stringify sejajar multi-arg; handle string (`dupl`, `new String()`) dicetak isinya | `print('%s', [1, 2])`     |
 | `%d` `%i`                   | Bilangan bulat                                        | `print('%d', 42)` → `42`  |
 | `%u`                        | Unsigned                                              |                           |
 | `%x` `%X`                   | Heksadesimal (huruf kecil / besar)                    | `print('%x', 255)` → `ff` |
 | `%o`                        | Oktal                                                 |                           |
 | `%f` `%F` `%e` `%E` `%g` `%G` | Floating point                                      | `print('%f', 2.5)`        |
 | `%c`                        | Karakter (number = kode, string = karakter pertama)   | `print('%c', 65)` → `A`   |
+| `%p`                        | Alamat pointer (`0x...`); null/bukan pointer → `(nil)` | `print('%p', p)`          |
 | `%%`                        | Literal `%`                                           | `print('50%%')` → `50%`   |
 
 Flags `-` (rata kiri), `+` (tanda), `0` (padding nol), width, dan precision didukung:

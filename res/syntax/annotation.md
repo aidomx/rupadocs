@@ -94,6 +94,18 @@ Element yang tidak sesuai type akan menghasilkan error:
 numbers: number[] = [1, "a"] // error
 ```
 
+Array juga bisa dibuat dari alokasi mentah `mc`/`mcc`. Anotasi `T[]`
+memasang tipe elemen ke handle, jadi akses indeks memakai ukuran `T`:
+
+```rupa
+nums: number[] = mc(4 * sizeof(number))
+nums[0] = 42
+
+Point { x: number y: number }
+points: Point[] = mc(2 * sizeof(Point))
+points[0].x = 7
+```
+
 ## Kontrak type bersifat permanen
 
 Setelah name dideklarasikan dengan type, **semua** assignment berikutnya

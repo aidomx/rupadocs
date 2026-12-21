@@ -14,14 +14,14 @@
 | Module System     | Import/export, namespace, policy, alias path siap   |
 | REPL & Editor     | REPL dan editor TUI jalan                           |
 | Compiler          | IR default, codegen C + WASM siap (subset); `rupa go build` siap |
-| Testing           | 11 kategori; `wasm` 17/17, suite lain sesuai catatan |
+| Testing           | 11 kategori; `wasm` 19/19, suite lain sesuai catatan |
 | Documentation     | Ditulis markdown di `rupadocs/res`, dibangun Rupa   |
 
 Testing terakhir (9 Des 2026, suite selain wasm): syntax **68/68**, AST
 **8/8**, IR **68/68**, IR exec **68/68**, execution **41/41**, REPL
 **21/21**, semantic **6/6**, formatter **3/3**, codegen **19/19**.
-Stress: **3/3**. Tambahan 20 Des 2026: `rupa test wasm` **17/17**
-(16 differential Track B/A vs interpreter, termasuk `stream.rp` dan
+Stress: **3/3**. Tambahan 20 Des 2026: `rupa test wasm` **19/19**
+(18 differential Track B/A vs interpreter, termasuk `stream.rp` dan
 `string_slot.rp`, + `unsupported.rp` expect-fail),
 `reactive.rp`/`dom.rp`/`view_render.rp` lulus. Uji mock host/bridge
 (`tests/wasm/host/`) dan pemeriksa budget `check_budget.mjs` lulus;
@@ -190,7 +190,7 @@ Cakupan codegen untuk seluruh fitur bahasa (suite `tests/codegen/`).
 | stress     | 3      | PASS   |
 | fmt        | 3      | PASS   |
 | codegen    | 19     | PASS   |
-| wasm       | 15     | PASS   |
+| wasm       | 19     | PASS   |
 
 Batch runner: `rupa test [kategori]`, `rupa -lt [kategori]` untuk daftar
 file, dan `rupa test <kategori> <n,n>` untuk memilih nomor file.

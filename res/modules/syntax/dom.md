@@ -95,6 +95,7 @@ langsung terpasang di node tersebut.
 | `slot(name)` | Teks terakhir untuk marker; `"count"`/`"@count"` sama, `""` bila kosong |
 | `attr(target, name, value)` | Mengisi atribut; `null` menghapus atribut |
 | `on(target, event, handler)` | Memasang listener; handler menerima event |
+| `off(target, event, handler)` | Melepas listener lewat host (bila host punya `off`) |
 | `addClass(target, name)` | Menambah class |
 | `removeClass(target, name)` | Menghapus class |
 | `toggleClass(target, name, force)` | `true` menambah, `false` menghapus, `null` membalik |
@@ -114,6 +115,8 @@ langsung terpasang di node tersebut.
 | `bindText(target, source)` | Teks mengikuti signal/computed; mengembalikan `dispose()` |
 | `bindAttr(target, name, source)` | Atribut mengikuti signal/computed; mengembalikan `dispose()` |
 | `bindClass(target, name, source)` | Class mengikuti truthiness signal/computed; mengembalikan `dispose()` |
+| `bindValue(target, source)` | Binding dua arah properti `value` + event `input`; `dispose()` melepas effect + listener |
+| `bindChecked(target, source)` | Binding dua arah properti `checked` + event `change`; `dispose()` melepas effect + listener |
 
 Semua operasi mengembalikan `null` bila host belum terpasang atau node
 tidak ditemukan, sehingga binding tidak membuat program berhenti.
@@ -232,6 +235,7 @@ host = {
   text: (node, value) => null,
   attr: (node, name, value) => null,
   on: (node, event, handler) => null,
+  off: (node, event, handler) => null,   // opsional: lepas listener
   addClass: (node, name) => null,
   removeClass: (node, name) => null,
   toggleClass: (node, name, force) => null,
@@ -245,6 +249,12 @@ Adapter server-side bawaan memenuhi kontrak ini: `query` menerjemahkan
 `alert` disimpan sekali pakai, dan operasi DOM lain tidak berefek. Kamu
 hanya perlu menulis host sendiri bila ingin perilaku khusus; pasang lewat
 `dom.install(...)`.
+
+`off` opsional untuk host lama. Bila host menyediakan `off`,
+`dom.bindValue` dan `dom.bindChecked` mendaftarkan pembersihan lewat
+`onCleanup` (`rupa.reactive`), sehingga listener ikut dilepas saat
+`dispose()` dipanggil atau saat scope pemilik unmount. `browserSource()`
+menyediakan `on`/`off` dengan melacak wrapper listener per node.
 
 Contoh host palsu untuk pengujian ada di
 [`tests/execution/dom.rp`](../../../tests/execution/dom.rp).

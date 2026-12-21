@@ -73,6 +73,39 @@ Program:
 tetap loop tanpa kondisi; arah mundur ditulis manual lewat counter
 (mis. `j -= 1` lalu `break` saat `j == 0`).
 
+## Shorthand jumlah
+
+`for 3` / `rev 3` hanya menerima literal angka dan membentuk node loop
+biasa dengan init + condition yang sudah diisi (bukan kind baru):
+
+```rupa
+for 3: print(i)
+rev 3: print(i)
+```
+
+AST `for 3: print(i)`:
+
+```rupa
+Program:
+  Loop: for
+    Assignment:
+      Target:
+        Identifier: i
+      Value:
+        Number: 0
+    Binary: <
+      Left:
+        Identifier: i
+      Right:
+        Number: 3
+    Block:
+      Print:
+        Literal ID: i
+```
+
+`rev 3` identik dengan kind `rev`, init `i = 3`, dan condition `i > 0`.
+Bentuk `{ ... }` maupun `:` satu baris sama-sama berlaku.
+
 ## While loop
 
 Source:
@@ -124,6 +157,22 @@ Program:
 
 `iterName` menyimpan binding (`c`), sedangkan `condition` menyimpan
 ekspresi iterable.
+
+For-of berpasangan (`for k, v of chars` / `rev k, v of chars`) memakai
+`kind` `forin` / `forinrev`:
+
+```rupa
+Program:
+  Loop: forin (index k, binding v)
+    Condition: Identifier: chars
+    Body: Block
+      Print:
+        Identifier: k
+        Identifier: v
+```
+
+`iterIndexName` menyimpan binding indeks (`k`), `iterName` menyimpan
+binding nilai (`v`), dan `condition` tetap ekspresi iterable.
 
 ## Loop with break/continue
 

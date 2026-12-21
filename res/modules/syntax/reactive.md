@@ -5,7 +5,7 @@ aplikasi. Referensi ini mencocokkan implementasi di
 `rupamod/reactive/reactive.rp`.
 
 ```rupa
-import signal, computed, effect, batch, scope, untrack, resource from rupa.reactive
+import signal, computed, effect, batch, scope, untrack, resource, onCleanup from rupa.reactive
 ```
 
 ## `signal(initial)`
@@ -59,6 +59,23 @@ stop()
 - `fn` tidak menerima argumen; gunakan `dispose()` manual atau `scope`
   untuk mengelompokkan.
 
+## `onCleanup(fn)`
+
+Mendaftarkan fungsi pembersihan (listener host, timer, request, ...) ke
+owner aktif: effect atau scope. `fn` dipanggil saat effect pemilik
+berjalan ulang atau owner di-dispose. Mengembalikan `fn`.
+
+```rupa
+effect(() => {
+  handler = (e) => println(e.type)
+  dom.on("@btn", "click", handler)
+  onCleanup(() => dom.off("@btn", "click", handler))
+})
+```
+
+`dom.bindValue` dan `dom.bindChecked` memakai mekanisme ini agar listener
+form ikut dilepas saat scope/effect unmount.
+
 ## `batch(fn)`
 
 Menunda flush effect sampai `fn` selesai dan mengembalikan hasil `fn`.
@@ -108,6 +125,8 @@ kembali. Error interpreter di dalam `load` tidak ditangkap oleh `async`.
 ## Batas
 
 - Flush sinkron di akhir `set`/`batch`; belum ada scheduler microtask.
+- `onCleanup` hanya berjalan bila ada owner aktif (di dalam `effect` atau
+  `scope`); di luar owner, `fn` dikembalikan tanpa didaftarkan.
 - Belum ada deep equality khusus.
 - Belum di-link ke WASM karena import package `rupa.*` masih lewat
   `IR_INTERP`; lihat [Reactive](../../syntax/reactive.md) untuk model

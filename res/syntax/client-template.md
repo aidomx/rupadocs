@@ -32,8 +32,10 @@ Lihat [View](../modules/syntax/view.md) dan
 | `dom.bindChecked(target, source)` | properti `checked` + event change |
 
 Semua binding mengembalikan `dispose()` dan berjalan di interpreter/
-native. `dom.on`/marker `@onclick:target` menghubungkan event ke handler
-Rupa. Referensi lengkap ada di [Modules — dom](../modules/syntax/dom.md).
+native. `dom.bindValue`/`dom.bindChecked` juga melepas listener host lewat
+`dom.off` saat di-dispose atau saat scope pemilik unmount (`onCleanup`).
+`dom.on`/marker `@onclick:target` menghubungkan event ke handler Rupa.
+Referensi lengkap ada di [Modules — dom](../modules/syntax/dom.md).
 
 ## Belum tersedia
 

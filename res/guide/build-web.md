@@ -48,8 +48,17 @@ Menghasilkan di `dist/`:
 |---|---|
 | `app.wasm` | hasil compile entry Rupa |
 | `rupa-host.js` | bridge generated (WASI shim stdout/stderr, binding DOM/platform, boot WASM) |
-| `index.html` | shell halaman + `<script type="module">` |
-| `manifest.json` | ukuran file, build id, flag `dev`/`reload`, jumlah file JS aplikasi/generated |
+| `index.html` | shell halaman + `<script type="module">` (+ link `assets/style.css?v=<hash>` bila ada) |
+| `manifest.json` | ukuran file, build id, flag `dev`/`reload`, jumlah file JS aplikasi/generated, daftar `assets` `{path, bytes, hash}` |
+| `assets/` | salinan recursive `<root>/assets/**` (CSS, gambar, font, media); nama file tetap, hash FNV-1a 64-bit per file di manifest |
+
+Asset pipeline menyalin `assets/` ke `dist/assets/` saat build dan membuang
+salinan lama lebih dulu. Ekstensi yang diizinkan: CSS, gambar
+(`svg/png/jpg/jpeg/gif/webp/avif/ico/bmp`), font, `txt/xml/webmanifest`,
+media, dan `pdf`; file tersembunyi dan `.js`/`.html` tidak disalin. Bila
+`assets/style.css` ada, `index.html` menautkannya dengan query hash untuk
+cache busting. Hash dan ukuran setiap asset dicatat di `manifest.json` dan
+diperiksa `tests/wasm/host/check_budget.mjs`.
 
 Audit yang dicetak mencakup `source js files : N` dan
 `status : PASS/FAIL`. Audit memindai file `.js`/`.mjs`/`.cjs` di root
@@ -70,7 +79,9 @@ cd experiment/webwasm
 ```
 
 Source aplikasinya hanya `app/main.rp`: counter dengan satu paragraf dan
-satu tombol. Semua logika dan event ditulis di Rupa.
+satu tombol. Semua logika dan event ditulis di Rupa. Contoh asset ada di
+`experiment/webwasm/assets/style.css` dan `logo.svg`; hasil build menaruhnya
+di `dist/assets/` dan mencatat hash-nya di manifest.
 
 ## Builtin host (target WASM)
 
@@ -161,7 +172,7 @@ String hasil `storageGet`/`navCurrent` dibatasi buffer WASM 4096 byte
 - `netFetch` callback GET + `netAbort(id)` sudah ada; opsi method/header/
   body dan promise/`await` di WASM belum. Reactive WASM, template `.rpx`,
   hydration `hydrate(template, scope)`, GC mark-sweep, dan event payload
-  penuh belum ada. `rupa test wasm` sudah ada (17/17 hijau).
+  penuh belum ada. `rupa test wasm` sudah ada (19/19 hijau).
 - `domBatchBegin`/`domBatchEnd` mengantre mutasi DOM di bridge (belum
   memakai scheduler reactive/`requestAnimationFrame`). Delegasi event
   memakai satu listener root per jenis event; handler WASM dibatasi tabel
@@ -171,6 +182,11 @@ String hasil `storageGet`/`navCurrent` dibatasi buffer WASM 4096 byte
 - `rupa go dev` memakai polling (400 ms + settle) untuk watch, bukan
   inotify; reload otomatis hanya aktif saat `hot.reload` (default true)
   dan sudah dikonfirmasi jalan di browser (Firefox dan Chrome 159).
+  Watcher hanya memantau `.rp/.rpx/.spec`; perubahan file `assets/` belum
+  memicu rebuild.
+- Asset pipeline memakai hash FNV-1a 64-bit di manifest + query `?v=`
+  pada link CSS, bukan mengganti nama file; hanya `assets/style.css` yang
+ditautkan otomatis. Semua asset tersedia di `dist/assets/...`.
 - Bridge memakai `fetch().arrayBuffer()` + `WebAssembly.instantiate`,
   belum `WebAssembly.instantiateStreaming`; ukuran contoh
   `experiment/webwasm`: `app.wasm` 14657 B / ~5.4 KB gzip,

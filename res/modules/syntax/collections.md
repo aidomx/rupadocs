@@ -22,7 +22,7 @@ fungsi bernama, anonymous arrow, atau native function.
 | `every(arr, fn)`            | `true` bila semua elemen truthy                             |
 | `sum(arr)`                  | jumlah elemen number/decimal                                |
 | `unique(arr)`               | array tanpa duplikat (urutan kemunculan pertama)            |
-| `sort(arr)`                 | salinan terurut (number, decimal, string, boolean)          |
+| `sort(arr, order?)`         | salinan terurut; `order` `"asc"` (default) atau `"desc"`      |
 | `chunk(arr, size)`          | array berisi potongan array sepanjang `size`                |
 
 ## Contoh
@@ -38,7 +38,14 @@ print(even) // [2, 4]
 
 total = collections.reduce([1, 2, 3], (a, b) => a + b, 0)
 print(total) // 6
+
+print(collections.sort([3, 1, 2]))              // [1, 2, 3]
+print(collections.sort([3, 1, 2], "desc"))      // [3, 2, 1]
 ```
+
+`sort` juga tersedia sebagai builtin global `sort(arr, order?)` dan method
+`arr.sort(order?)`. `order` wajib `"asc"` atau `"desc"`; nilai lain atau
+tipe bukan string menghasilkan error. Sort tidak mengubah array asli.
 
 Callback satu baris boleh memakai arrow; body blok juga didukung:
 
@@ -69,6 +76,8 @@ print(arr.map(x => x * 2))              // [2, 4, 6]
 
 print(arr.reduce((a, b) => a + b))      // 6
 print(arr.filter(x => x > 1).sum())     // 5
+print([3, 1, 2].sort("desc"))           // [3, 2, 1]
+print(sort([3, 1, 2], "desc"))          // [3, 2, 1]
 ```
 
 Lihat [Array → Method array](../../syntax/array.md) untuk daftar lengkap.

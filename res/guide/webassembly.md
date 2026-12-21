@@ -152,7 +152,7 @@ cd experiment/webwasm
 `rupa test wasm` menjalankan file top-level `tests/wasm/*.rp` dengan
 wasmtime dan membandingkan stdout + exit code dengan interpreter. File
 bertanda `wasm: expect-fail` wajib gagal di kedua track tanpa output.
-Saat ini 17/17 hijau: 16 file differential + `unsupported.rp` expect-fail.
+Saat ini 19/19 hijau: 18 file differential + `unsupported.rp` expect-fail.
 
 ## Batas saat ini
 

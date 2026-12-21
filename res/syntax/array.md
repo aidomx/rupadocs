@@ -49,7 +49,7 @@ Method koleksi tidak mengubah array asli.
 | `arr.every(fn)`     | `collections.every(arr, fn)`      |
 | `arr.sum()`         | `collections.sum(arr)`            |
 | `arr.unique()`      | `collections.unique(arr)`         |
-| `arr.sort()`        | `collections.sort(arr)`           |
+| `arr.sort(order?)`  | `collections.sort(arr, order?)`   |
 | `arr.chunk(size)`   | `collections.chunk(arr, size)`    |
 
 ```rupa
@@ -62,6 +62,12 @@ print(arr.map(x => x >= 2))       // [false, true, true, true]
 
 // Chaining
 print(arr.filter(x => x % 2 == 0).map(x => x * 10)) // [20, 40]
+
+// Sort terarah: order opsional, default "asc".
+print([3, 1, 2].sort())              // [1, 2, 3]
+print([3, 1, 2].sort("asc"))         // [1, 2, 3]
+print([3, 1, 2].sort("desc"))        // [3, 2, 1]
+print(sort([3, 1, 2], "desc"))       // [3, 2, 1] (builtin global)
 ```
 
 ### push

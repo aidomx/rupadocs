@@ -69,6 +69,21 @@ print(toString(true))   // "true"
 print(toString(null))   // "null"
 ```
 
+## sort(arr, order?)
+
+Mengembalikan salinan array terurut tanpa mengubah array asli. `order`
+opsional: `"asc"` (default bila tidak ada atau `null`) atau `"desc"`.
+Nilai lain menghasilkan error `sort() order must be "asc" or "desc"`.
+Bentuk method `arr.sort(order?)` dan `collections.sort(arr, order?)`
+memakai implementasi yang sama.
+
+```rupa
+print(sort([3, 1, 2]))              // [1, 2, 3]
+print(sort([3, 1, 2], "asc"))       // [1, 2, 3]
+print(sort([3, 1, 2], "desc"))      // [3, 2, 1]
+print([1, 2, 3].sort("desc"))       // [3, 2, 1]
+```
+
 ## random()
 
 Mengembalikan angka acak `decimal` di rentang `0 <= x < 1`. Sumber acaknya
@@ -243,7 +258,8 @@ del(buf)
 | Terminasi | bila `size > 0`, `dest[min(needed, size-1)] = '\0'` |
 | Truncation | hanya `min(needed, size-1)` byte disalin; sisanya utuh |
 | `%%` | jadi `%` — `snprint(buf, 64, "100%%")` → `"100%"` |
-| `%s` | semua tipe Rupa dirender (`[1, 2]`, `true`, ...), bukan alamat |
+| `%s` | semua tipe Rupa dirender (`[1, 2]`, `true`, ...), bukan alamat; handle string (`dupl`, `new String()`) dicetak isinya |
+| `%p` | alamat pointer (`0x...`); null/bukan pointer → `(nil)` (printf C) |
 | Arg berlebih | dirender dengan pemisah spasi, sama dengan `print` |
 | Newline | tidak ditambahkan otomatis |
 | Interpolasi | tidak ada pass render-time (beda dengan `print`) |
