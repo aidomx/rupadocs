@@ -64,7 +64,7 @@ rupa/
 │   └── rupa_modules.tar         # arsip modul Rupa, di-embed ke bade
 │
 ├── rupadocs/                    # situs dokumentasi (submodule)
-│   ├── .spec                    # root, view.engine, build, hot.list
+│   ├── spec                     # root, view.engine, build, hot.list (legacy: .spec)
 │   ├── serve.rp                 # dev server + route (`rupa go dev`)
 │   ├── app/main.rp              # data + alur halaman (tanpa markup)
 │   ├── res/                     # *.md (dokumen) + components/*.rpx
@@ -102,7 +102,7 @@ rupa/
                 ▼                         ▼
      ┌────────────────────┐    ┌──────────────────────┐
      │  rupa go (project) │    │   Eksekusi program   │
-     │  .spec → spec,     │    │  (file / stdin /     │
+     │  spec → config,    │    │  (file / stdin /     │
      │  serve.rp,         │    │   halaman app/)      │
      │  build, page       │    └──────────┬───────────┘
      └────────────────────┘               │
@@ -177,5 +177,5 @@ cd rupadocs
 ```
 
 > `View` memakai template `.rpx` di `res/`. Dengan `view.engine: markdown`
-> di `.spec`, `res/**/*.md` juga dirender menjadi halaman — lihat
+> di `spec` (legacy `.spec`), `res/**/*.md` juga dirender menjadi halaman — lihat
 > [Modules — View](modules/syntax/view.md).

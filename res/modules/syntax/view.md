@@ -101,7 +101,7 @@ langsung (tanpa file `.rpx`). `<include src="...">` diperluas relatif ke
 ## Engine markdown — `view.engine`
 
 Selain template `.rpx`, `resources` bisa merender dokumen `.md` di `res/`
-sebagai halaman. Aktifkan lewat `.spec`:
+sebagai halaman. Aktifkan lewat `spec` (legacy `.spec`):
 
 ```rupa
 view.engine: markdown
@@ -246,7 +246,7 @@ print(meta.build("view = \{ content: device-width \}\n"))
 
 ```rupa
 project/
-├── .spec
+├── spec
 ├── app/main.rp
 ├── res/template.rpx
 └── serve.rp

@@ -1,54 +1,81 @@
 # Spec — konfigurasi proyek
 
-Konfigurasi proyek `.spec` mengikuti `rupa go` — data proyek, target
-compile, server dev, sampai kredensial database.
+Konfigurasi proyek `spec` (nama lama `.spec` tetap didukung) mengikuti
+`rupa go` — data proyek, target compile, server dev, sampai kredensial
+database.
 
 ## Apa yang bisa ditulis?
 
 ```sh
-rupa spec web        # generate .spec.example target web
+rupa spec web        # generate spec.example target web
 rupa spec android    # target lain: android, software, ios
-rupa spec -e         # enkripsi .spec.example -> .spec (default sha512)
+rupa spec -e         # enkripsi spec.example -> spec (default sha512)
 rupa spec -e sha256  # dengan algo lain
-rupa spec -d         # decrypt .spec kembali ke .spec.example
+rupa spec -d         # decrypt spec kembali ke spec.example
 ```
+
+Nama utama adalah `spec` dan `spec.example` (terlihat, tanpa titik di
+depan). Nama lama `.spec` / `.spec.example` tetap didukung agar proyek
+lama tidak perlu dimigrasi. Bila keduanya ada, `rupa go` memakai `spec`
+lebih dulu; `rupa spec -e` membaca `spec.example` lebih dulu dan menulis
+nama pasangan yang sama (sumber visible → `spec`, sumber lama →
+`.spec`), begitu juga `rupa spec -d`.
 
 ## Kapan digunakan?
 
-Saat proyek class dibuat dan dijalankan lewat `rupa go`. `.spec.example`
-adalah templat plaintext untuk diisi nilai asli; `.spec` adalah
-konfigurasi yang dibaca `rupa go` saat eksekusi.
+Saat proyek class dibuat dan dijalankan lewat `rupa go`. `spec.example`
+adalah templat plaintext untuk diisi nilai asli; `spec` adalah
+konfigurasi yang dibaca `rupa go` saat eksekusi (fallback `.spec`).
 
 ## Apa hasilnya?
 
-`rupa spec web` menghasilkan `.spec.example`:
+`rupa spec web` menghasilkan `spec.example` dengan format map/current:
 
 ```rupa
+root: .
 name: your app name
 author: -
 version: "1.0"
 
 target: web
+wasm: false
 arch: unknown
 debug: true
 release: false
 domain: example.com
-settings:
-  - host: 127.0.0.1
-  - port: 8000
-  - protocol: http
-  - dbhost: 127.0.0.1
-  - dbport: 5432
-  - dbname: app
-  - dbuser: -
-  - dbpass: -
-  - secretKey: -
-  - vps:
-    - settingan vps
+settings: {
+  host: "127.0.0.1",
+  port: 8000,
+  protocol: "http",
+  dbhost: "127.0.0.1",
+  dbport: 5432,
+  dbname: "app",
+  dbuser: "-",
+  dbpass: "-",
+  secretKey: "-"
+}
+
+view.engine: rpx
+build: "{root}/dist"
+
+hot.reload: true
+hot.list: [
+  "app",
+  "serve.rp"
+]
+
+alias_paths: {
+  "@app": "{root}/app"
+}
 ```
 
+`wasm: true` mengaktifkan pipeline web client WebAssembly (`rupa go
+dev/build` menghasilkan `dist/app.wasm` + bridge + `index.html` +
+`manifest.json`). Format lama `settings:` berbentuk daftar (`- host: ...`)
+tetap diterima parser, jadi `.spec` lama tidak perlu diubah.
+
 Isi nilai asli di file itu, lalu `rupa spec -e` mengenkripsinya menjadi
-`.spec` — password diminta dua kali (hidden, tidak muncul di layar):
+`spec` — password diminta dua kali (hidden, tidak muncul di layar):
 
 ```rupa
 rupa-spec-enc: sha512
@@ -56,7 +83,7 @@ check: <16 hex digest plaintext>
 <hex payload>
 ```
 
-Format `.spec` sama dengan `.spec.example` (parser yang sama), jadi
+Format `spec` sama dengan `spec.example` (parser yang sama), jadi
 mengenkripsi tidak mengubah arti konfigurasi — `rupa go` yang menemukan
 header `rupa-spec-enc:` akan meminta password dulu, dan **berhenti bila
 password salah** (tidak jalan dengan nilai default).
@@ -66,7 +93,7 @@ password salah** (tidak jalan dengan nilai default).
 Kredensial database (`dbhost/dbport/dbname/dbuser/dbpass`), `secretKey`
 (kunci rahasia aplikasi, mis. untuk modul `session`), dan server
 (`host/port/protocol`, daftar `vps`) hidup di section `settings:`.
-Inilah alasan utama enkripsi: `.spec` yang mengandung kredensial asli
+Inilah alasan utama enkripsi: file `spec` yang mengandung kredensial asli
 tidak boleh terbaca sembarangan — kasus yang sama dengan `.env` yang
 tidak sengaja ter-upload.
 
@@ -77,10 +104,10 @@ tidak sengaja ter-upload.
 import spec from rupa
 import session from rupa
 
-token = session.createSession("alice", 3600) // key dari .spec
+token = session.createSession("alice", 3600) // key dari spec
 ```
 
-Enkripsi `.spec` melindungi nilai di disk, bukan saat runtime: kode
+Enkripsi `spec` melindungi nilai di disk, bukan saat runtime: kode
 Rupa tetap bisa membaca `spec.settings.secretKey`. Jangan cetak nilainya
 ke log atau respons.
 
@@ -137,7 +164,7 @@ project site) dan `404.html` butuh base absolut:
 build: { dest: "{root}/dist", base: "/rupadocs/" }
 ```
 
-`base` juga dibaca dari env `DOCS_BASE` bila tidak ditulis di `.spec`.
+`base` juga dibaca dari env `DOCS_BASE` bila tidak ditulis di `spec`.
 
 ### alias_paths — alias import per-project
 
@@ -164,7 +191,7 @@ terdaftar, `@path` kembali ke perilaku lama (relatif cwd), jadi
 
 ### Bentuk nilai
 
-Parser `.spec` menerima `key: value` datar, key bertitik
+Parser `spec` (dan `.spec` lama) menerima `key: value` datar, key bertitik
 (`hot.reload`), dan nilai list/map — inline maupun multiline:
 
 ```rupa
@@ -180,17 +207,17 @@ kutip tetap bagian nilai.
 
 ### Kebijakan upload
 
-- `.spec.example` — plaintext, aman di-upload.
-- `.spec` — boleh di-upload mau bentuk encrypted atau tidak, terserah
-  Anda; mau aman ya encrypted sebelum upload.
+- `spec.example` (atau `.spec.example` lama) — plaintext, aman di-upload.
+- `spec` (atau `.spec` lama) — boleh di-upload mau bentuk encrypted atau
+  tidak, terserah Anda; mau aman ya encrypted sebelum upload.
 
 ### `root:` — basis project
 
 `root:` menentukan basis pencarian entry, `serve.rp`, dan folder `res/`
-(view engine). Nilai relatif di-resolve terhadap folder `.spec`:
+(view engine). Nilai relatif di-resolve terhadap folder `spec`:
 
 ```rupa
-root: .      # folder .spec = akar project (default)
+root: .      # folder spec = akar project (default)
 root: ..     # project di folder induk
 root: src    # subfolder
 ```
@@ -204,7 +231,7 @@ print(spec.view.engine)   // "rpx" / "markdown"
 print(spec.viewEngine)    // bentuk datar, nilai yang sama
 print(spec.build.dest)    // folder tujuan emisi statis (absolut)
 print(spec.build.base)    // prefix 404, mis. "/rupadocs/" atau "/"
-print(spec.settings.host) // dari .spec.settings.host
+print(spec.settings.host) // dari spec.settings.host
 // spec.settings.secretKey -> string, atau null bila tidak diisi
 ```
 
@@ -216,7 +243,7 @@ boleh — akses boleh, tampilkan tidak.
 
 ```sh
 rupa go dev     # debug=true, release=false; cari serve.rp,
-                # tanpa itu server default dari .spec.settings:
+                # tanpa itu server default dari spec.settings:
                 # "/" → app/main.rp (atau main.rp), path lain → app/<path>.rp,
                 # fallback file statis, parse ulang tiap request (hot reload)
 rupa go build   # debug=false, release=true; emisi statis dari serve.rp
@@ -236,15 +263,16 @@ seperti `rupa go dev`: `/` dari entry `app/main.rp` (atau `main.rp`),
 path lain dari `app/<path>.rp`, plus fallback aset statis di akar
 project.
 
-Target tidak perlu ditulis — dibaca dari `target:` di `.spec`
+Target tidak perlu ditulis — dibaca dari `target:` di `spec`
 (`rupa go web dev` juga masih diterima).
 
 ### Catatan
 
-- Password tidak disimpan di mana pun; lupa password = `.spec` harus
-  di-generate ulang dari `.spec.example`.
-- `rupa spec -d` menulis `.spec.example`, kecuali file itu sudah ada —
-  hasilnya ke `.spec.example.out` agar tidak menimpa diam-diam.
+- Password tidak disimpan di mana pun; lupa password = `spec` harus
+  di-generate ulang dari `spec.example`.
+- `rupa spec -d` menulis `spec.example` (atau `.spec.example` bila
+  sumbernya `.spec`), kecuali file itu sudah ada — hasilnya ke
+  `spec.example.out` / `.spec.example.out` agar tidak menimpa diam-diam.
 - Enkripsi berbasis hash (key = H(password)); cukup untuk menyembunyikan
   konfigurasi dari pembacaan kasual, bukan penyimpanan jangka panjang
   materi yang sangat sensitif.

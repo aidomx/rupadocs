@@ -13,15 +13,16 @@ Data session ada di cookie (client-side), ditandatangani dengan HMAC-SHA256
 agar tidak bisa diubah. Token tidak disimpan di server, jadi logout hanya
 menghapus cookie; token lama tetap valid sampai `expires`.
 
-## Key dari `.spec`
+## Key dari `spec`
 
 `createSession` dan `readSession` mengambil key dari
 `spec.settings.secretKey`:
 
 ```rupa
-// .spec (enkripsi dengan `rupa spec -e` agar tidak terbaca di disk)
-settings:
-  - secretKey: ganti-dengan-secret-acak-panjang
+// spec (enkripsi dengan `rupa spec -e` agar tidak terbaca di disk)
+settings: {
+  secretKey: "ganti-dengan-secret-acak-panjang"
+}
 ```
 
 ```rupa
@@ -32,7 +33,7 @@ if isNull(token) {
 active = session.readSession(token)
 ```
 
-`secretKey()` mengembalikan `null` bila `.spec` tidak ada atau
+`secretKey()` mengembalikan `null` bila `spec` (atau `.spec` lama) tidak ada atau
 `secretKey` kosong/`-`. Di luar `rupa go`, fungsi berbasis spec akan
 mengembalikan `null`.
 
@@ -53,11 +54,13 @@ Nama cookie default: `"rupa_sid"`.
 Mengembalikan `spec.settings.secretKey`, atau `null` bila tidak diisi.
 
 ### session.createSession(user, ttlSeconds)
-Membuat token bertanda tangan dengan key dari `.spec.settings.secretKey`.
+Membuat token bertanda tangan dengan key dari `spec.settings.secretKey`
+(fallback `.spec`).
 Mengembalikan `null` bila key kosong atau `user` kosong/mengandung `|`.
 
 ### session.readSession(token)
-Memverifikasi tanda tangan dan masa berlaku token dengan key dari `.spec`.
+Memverifikasi tanda tangan dan masa berlaku token dengan key dari `spec`
+(fallback `.spec`).
 Mengembalikan `{ user, expires }` atau `null`.
 
 ### session.createSessionWithKey(user, key, ttlSeconds)
@@ -77,7 +80,7 @@ Membuat header `Set-Cookie` untuk menghapus cookie (`Max-Age=0`).
 
 ## Catatan
 
-- Enkripsi `.spec` melindungi key di disk, bukan saat runtime. Jangan
+- Enkripsi `spec` melindungi key di disk, bukan saat runtime. Jangan
   pernah cetak atau kirim `spec.settings.secretKey` ke respons/log.
 - Di HTTP module, panggil `res.json()` dulu sebelum `res.setHeader("Set-Cookie", ...)`
   karena `res.json()` menimpa header yang sudah di-set.

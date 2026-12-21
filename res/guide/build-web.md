@@ -4,9 +4,10 @@ Rupa dapat membangun aplikasi web client sebagai WebAssembly tanpa C
 compiler. Source aplikasi hanya file Rupa; compiler menghasilkan `.wasm`,
 HTML shell, dan satu bridge host generated.
 
-## Konfigurasi `.spec`
+## Konfigurasi `spec`
 
-Tambahkan `wasm: true` pada proyek dengan `target: web`:
+Tambahkan `wasm: true` pada proyek dengan `target: web` (nama file utama
+`spec`; `.spec` lama tetap didukung):
 
 ```text
 root: .
@@ -27,10 +28,11 @@ bin/rupa go dev
 Perintah ini:
 
 1. mengompilasi entry ke `dist/app.wasm` lewat backend Track B,
-2. menyalin bridge `runtime/web/host.js.template` ke `dist/rupa-host.js`,
+2. menulis bridge `rupa-host.js` dari template `runtime/web/host.js.template`
+   yang di-embed ke binary (override `RUPA_WEB_TEMPLATE` bila perlu),
 3. menulis `dist/index.html` dan `dist/manifest.json`,
 4. melayani `dist/` di `http://127.0.0.1:<port>`,
-5. memantau perubahan `.rp`, `.rpx`, dan `.spec`; setiap perubahan memicu
+5. memantau perubahan `.rp`, `.rpx`, dan `spec`/`.spec`; setiap perubahan memicu
    rebuild lalu browser reload otomatis.
 
 Buka URL tersebut di browser (Chrome/Edge 89+, Firefox 89+, Safari 15+).
@@ -182,7 +184,7 @@ String hasil `storageGet`/`navCurrent` dibatasi buffer WASM 4096 byte
 - `rupa go dev` memakai polling (400 ms + settle) untuk watch, bukan
   inotify; reload otomatis hanya aktif saat `hot.reload` (default true)
   dan sudah dikonfirmasi jalan di browser (Firefox dan Chrome 159).
-  Watcher hanya memantau `.rp/.rpx/.spec`; perubahan file `assets/` belum
+  Watcher hanya memantau `.rp/.rpx/spec/.spec`; perubahan file `assets/` belum
   memicu rebuild.
 - Asset pipeline memakai hash FNV-1a 64-bit di manifest + query `?v=`
   pada link CSS, bukan mengganti nama file; hanya `assets/style.css` yang

@@ -46,7 +46,7 @@ logika (`app/`), dan engine mengurus sisanya. Ini bagian dari struktur
 project standar:
 
 ```rupa
-.spec          konfigurasi project
+spec           konfigurasi project (legacy: .spec)
 app/           logika (entry main.rp)
 res/           view (.rpx) — dipindai otomatis
 serve.rp       dev server (opsional, untuk rupa go dev)
@@ -54,7 +54,7 @@ dist/          hasil emisi statis (rupa go build)
 ```
 
 Untuk dokumentasi berbasis markdown, set `view.engine: markdown` di
-`.spec` agar `res/**/*.md` ikut dirender dan bisa diakses lewat
+`spec` (legacy `.spec`) agar `res/**/*.md` ikut dirender dan bisa diakses lewat
 `resources.pages` / `resources.page()` — rincian di
 [Modules — View](../modules/syntax/view.md#engine-markdown--viewengine).
 
@@ -408,7 +408,7 @@ statis tetap tenang. Catatan berlaku sama untuk server app-style
 (`http.createServer`), `handle(method, path)`, dan dev server default.
 
 **Port sendiri.** Binding `port` di `serve.rp` menang atas
-`.spec.settings.port` (dan default 8000):
+`spec.settings.port` (fallback `.spec`, dan default 8000):
 
 ```rupa
 // serve.rp
@@ -470,7 +470,7 @@ menjalankan ulang `serve.rp` saat file berubah.
 ### Tanpa serve.rp — server default
 
 `serve.rp` tidak wajib. Bila file itu tidak ada, `rupa go dev` menjalankan
-server default dari `.spec.settings` (`host`/`port`) yang langsung menyajikan
+server default dari `spec.settings` (`host`/`port`; fallback `.spec`) yang langsung menyajikan
 aplikasi:
 
 - `/` dijalankan dari entry project — `app/main.rp`, atau `main.rp` bila
@@ -486,11 +486,11 @@ File statis hanya dilayani bila ekstensinya masuk whitelist aset publik:
 `.ttf`, `.otf`, `.eot`, `.txt`, `.xml`, `.webmanifest`, `.wasm`, `.mp4`,
 `.webm`, `.mp3`, `.wav`, `.ogg`, `.pdf`, dan `.php` (dijalankan, bukan
 diunduh). Path dengan segmen berawalan titik (`.env`, `.git`, `.rupa-format`)
-selalu 404. Jadi data seperti `data/app.db`, `app/main.rp`, atau `.spec`
+selalu 404. Jadi data seperti `data/app.db`, `app/main.rp`, atau `spec`
 tidak bisa diambil lewat URL walaupun ada di akar project, dan `rupa go build`
 tidak menyalinnya ke `dist/`.
 
-Situs statis murni (tanpa `main.rp`/`app/main.rp` dan tanpa `.spec`) yang
+Situs statis murni (tanpa `main.rp`/`app/main.rp` dan tanpa `spec`/`.spec`) yang
 punya `index.html`, `index.htm`, atau `index.php` juga jalan dengan
 `rupa go dev`: port default 8000, `/` menyajikan index di akar project
 (urutan prioritas `index.html`, `index.htm`, `index.php`), `/sub/`
@@ -554,7 +554,7 @@ lalu meng-crawl route app dari `/`:
   relatif, jadi hasilnya jalan di akar domain maupun subpath.
 - `app.notFound(...)` ditulis ke `404.html`.
 
-Tujuan emisi diatur dari `.spec`:
+Tujuan emisi diatur dari `spec` (legacy `.spec`):
 
 ```rupa
 build: "{root}/dist"
