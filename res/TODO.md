@@ -94,7 +94,7 @@ catch, lalu program lanjut setelah `catch`.
 
 `sys`, `fs`, `math`, `database`, `view`, `markdown`, `reactive`, `dom` —
 ditulis murni dengan Rupa di `rupamod/`, dikemas ke
-`modules/rupa_modules.tar` saat build.
+`~/.rupa/rupa_modules.tar` saat build.
 
 Di luar hitungan: rupamemory (`sizeof`, blok ops `ccpy`/`cmove`/`cset`,
 keluarga `dup`) adalah builtin global tanpa import. Alokasi satu pintu
@@ -109,7 +109,7 @@ sudah dihapus, `new Contract`/`new Recontract` digantikan API C-style.
 
 Import `* as`, selective, alias per-entry (`import a, b as c`), export
 selective dan `export *`, namespace export block, dotted-path export,
-deteksi duplicate export, arsip modul (`modules/rupa_modules.tar`),
+deteksi duplicate export, arsip modul (`~/.rupa/rupa_modules.tar`),
 module cache (satu file = satu eksekusi per run), ImportError/PrivateError
 spesifik, policy `-> { name: private }`, package boundary lewat rantai
 index, dan `alias_paths` (`@app`, …) untuk path per-project.
@@ -151,7 +151,7 @@ terluar), dihitung ulang tiap refresh display.
 
 - IR pipeline (`core/src/compiler/ir/`): `rupa <file.rp>` berjalan lewat
   IR; interpreter AST tetap tersedia sebagai fallback.
-- Codegen C (`core/src/compiler/codegen/c.c`): `rupa <file.rp> -o <bin>`
+- Codegen C (`codegen/src/c.c`): `rupa <file.rp> -o <bin>`
   meng-emit C lalu mengompilasinya menjadi binary.
 - Backend WebAssembly: `rupa <file.rp> --target wasm32 -o out.wasm`
   (Track B, encoder biner mandiri, tanpa clang) dan `--target wasm32-c`

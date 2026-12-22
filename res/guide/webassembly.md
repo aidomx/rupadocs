@@ -93,12 +93,12 @@ ada di `maps/host-abi.md` dan panduan [Build Web](build-web.md).
 
 - Program WASI murni hanya mengimpor
   `wasi_snapshot_preview1.fd_write` dan `wasi_snapshot_preview1.proc_exit`.
-- Bila program memakai builtin host Track B, module menambah 30 import
-  `rupa_host` (total 32 import):
-  - **DOM** (17): `dom_query`, `dom_create`, `dom_create_text`,
+- Bila program memakai builtin host Track B, module menambah import
+  `rupa_host` hanya untuk helper yang dipakai (maksimum 31):
+  - **DOM** (18): `dom_query`, `dom_create`, `dom_create_text`,
     `dom_set_text`, `dom_set_attr`, `dom_remove_attr`, `dom_set_prop`,
-    `dom_append`, `dom_insert_before`, `dom_remove`, `dom_move`,
-    `dom_add_event`, `dom_remove_event`, `dom_focus`,
+    `dom_get_value`, `dom_append`, `dom_insert_before`, `dom_remove`,
+    `dom_move`, `dom_add_event`, `dom_remove_event`, `dom_focus`,
     `dom_scroll_into_view`, `dom_batch_begin`, `dom_batch_end`.
   - **Platform** (11): `log_write`, `storage_get`, `storage_set`,
     `nav_push`, `nav_replace`, `nav_current`, `env_now_ms`,
@@ -108,7 +108,7 @@ ada di `maps/host-abi.md` dan panduan [Build Web](build-web.md).
 Builtin Rupa untuk import host (Track B): `domQuery`, `domCreate`,
 `domText`, `domSetText`, `domSetAttr`, `domSetProp`, `domAppend`,
 `domInsertBefore`, `domRemove`, `domMove`, `domOn`, `domOff`, `domFocus`,
-`domScrollIntoView`, `domBatchBegin`, `domBatchEnd`, `logWrite`,
+`domScrollIntoView`, `domBatchBegin`, `domBatchEnd`, `domValue`, `logWrite`,
 `storageGet`, `storageSet`, `navPush`, `navReplace`, `navCurrent`,
 `nowMs`, `random`, `timerSet`, `timerClear`, `queueMicrotask`,
 `netFetch`, `netAbort`.
@@ -162,10 +162,16 @@ Saat ini 19/19 hijau: 18 file differential + `unsupported.rp` expect-fail.
   client; delegasi event root di bridge dan `rupa test wasm` sudah ada.
 - `netFetch` callback `(status, body)` + `netAbort(id)` tersedia; opsi
   method/header/body, promise/`await`, dan payload event di handler belum.
+- Bridge generated menyaring batas DOM (tag/attr/prop/URL berbahaya ditolak,
+  teks lewat `textContent`), `index.html` memuat meta CSP, dan import WASM
+  diaudit terhadap allowlist capability sebelum build menulis output.
 - `IR_CAST` baru menyalin nilai; `IR_MARK_PUB` hanya no-op.
 - Builtin host DOM/platform/network hanya Track B (`--target wasm32`);
   Track A belum memetakannya.
 - Ukuran dan waktu mulai ada di `design/wasm.md`; target budget ada di
   `todos/5_12_2026.md`. Contoh `experiment/webwasm` saat ini:
-  `app.wasm` 14657 B / ~5.4 KB gzip, bridge `rupa-host.js` 15142 B /
-  ~4.2 KB gzip (< 8 KB gzip), `source_js=0`, `generated_js=1`.
+  `app.wasm` 13901 B / ~5.2 KB gzip, bridge `rupa-host.js` 17397 B /
+  ~4.9 KB gzip (< 8 KB gzip), `source_js=0`, `generated_js=1`,
+  `capabilities=9` (2 WASI + 7 helper yang dipakai). Contoh todo
+  `examples/web-reactive/todo`: `app.wasm` 29099 B / ~9.1 KB gzip,
+  bridge 17607 B / ~4.9 KB gzip, `capabilities=12`.

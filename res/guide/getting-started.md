@@ -54,7 +54,7 @@ Proses link yang dijalankan satria (sesuai `WsBuildfile`) menggunakan empat libr
 
 `libssl-dev` wajib terpasang sebelum build; tanpa itu link akan gagal. Contoh di atas sudah menyertakannya.
 
-Selain library sistem, build juga meng-embed modul Rupa ke binary: seluruh file `rupamod/**/*.rp` diarsipkan oleh satria (`mod.archive` pada `WsBuildfile`) ke `modules/rupa_modules.tar`, lalu arsip itu di-embed ke library `bade` (`bade.embedded.modules`) dan ikut di-link bersama binary, sehingga `import ... from rupa` bekerja tanpa file eksternal.
+Selain library sistem, build juga meng-embed modul Rupa ke binary: seluruh file `rupamod/**/*.rp` diarsipkan oleh satria (`mod.archive` pada `WsBuildfile`) ke `~/.rupa/rupa_modules.tar`, lalu arsip itu di-embed ke library `bade` (`bade.embedded.modules`) dan ikut di-link bersama binary, sehingga `import ... from rupa` bekerja tanpa file eksternal. Semua modul berada di satu tempat, `~/.rupa` (`%USERPROFILE%/.rupa` di Windows); `bade list`, `bade add`, dan `bade remove` mengelola arsip yang sama.
 
 ## Build dari source
 

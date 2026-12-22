@@ -50,8 +50,8 @@ Menghasilkan di `dist/`:
 |---|---|
 | `app.wasm` | hasil compile entry Rupa |
 | `rupa-host.js` | bridge generated (WASI shim stdout/stderr, binding DOM/platform, boot WASM) |
-| `index.html` | shell halaman + `<script type="module">` (+ link `assets/style.css?v=<hash>` bila ada) |
-| `manifest.json` | ukuran file, build id, flag `dev`/`reload`, jumlah file JS aplikasi/generated, daftar `assets` `{path, bytes, hash}` |
+| `index.html` | shell halaman + meta CSP + `<script type="module">` (+ link `assets/style.css?v=<hash>` bila ada) |
+| `manifest.json` | ukuran file, build id, flag `dev`/`reload`, jumlah file JS aplikasi/generated, daftar `assets` `{path, bytes, hash}`, daftar `capabilities` import WASM |
 | `assets/` | salinan recursive `<root>/assets/**` (CSS, gambar, font, media); nama file tetap, hash FNV-1a 64-bit per file di manifest |
 
 Asset pipeline menyalin `assets/` ke `dist/assets/` saat build dan membuang
@@ -61,6 +61,34 @@ media, dan `pdf`; file tersembunyi dan `.js`/`.html` tidak disalin. Bila
 `assets/style.css` ada, `index.html` menautkannya dengan query hash untuk
 cache busting. Hash dan ukuran setiap asset dicatat di `manifest.json` dan
 diperiksa `tests/wasm/host/check_budget.mjs`.
+
+### CSP, capability import, dan sanitasi DOM
+
+`index.html` selalu memuat meta CSP:
+
+```text
+default-src 'self'; script-src 'self' 'wasm-unsafe-eval';
+style-src 'self'; img-src 'self' data:; connect-src 'self';
+object-src 'none'; base-uri 'none'; form-action 'self'
+```
+
+Tidak ada `'unsafe-eval'`, `eval`, `Function`, atau inline script. Saat
+build, daftar import WASM diaudit: hanya
+`wasi_snapshot_preview1.fd_write`/`proc_exit` dan helper `rupa_host.*`
+(allowlist 31; backend hanya mengimpor yang dipakai). Import di luar
+allowlist menggagalkan build sebelum `app.wasm` lama ditimpa. Daftar import
+yang lolos ditulis ke `manifest.json` sebagai `capabilities` (format
+`module.nama`).
+
+Bridge `rupa-host.js` menyaring batas DOM: membuat tag
+`script`/`iframe`/`object`/`embed`/`style`/`link`/`meta` dan sejenisnya
+ditolak; atribut `on*`, `style`, `srcdoc`, `http-equiv` ditolak; properti
+`innerHTML`, `outerHTML`, `srcdoc`, `style`, `__proto__` ditolak; URL
+`javascript:`, `vbscript:`, dan `data:` selain gambar base64 ditolak.
+Teks selalu ditulis lewat `textContent` (bukan HTML mentah). Operasi yang
+ditolak dilaporkan ke overlay error dev. Sink HTML mentah memang tidak
+disediakan di WASM; di server, slot `{{...}}` tetap di-escape dan HTML
+mentah hanya lewat pragma `@unsafe:html`.
 
 Audit yang dicetak mencakup `source js files : N` dan
 `status : PASS/FAIL`. Audit memindai file `.js`/`.mjs`/`.cjs` di root
@@ -85,14 +113,25 @@ satu tombol. Semua logika dan event ditulis di Rupa. Contoh asset ada di
 `experiment/webwasm/assets/style.css` dan `logo.svg`; hasil build menaruhnya
 di `dist/assets/` dan mencatat hash-nya di manifest.
 
+Contoh TodoMVC client-only 100% Rupa ada di `examples/web-reactive/todo`
+(`.spec` port 8081). Aplikasi menambah, menandai selesai, memfilter
+semua/aktif/selesai, menghapus, dan membersihkan item selesai; nilai input
+dibaca lewat `domValue()`. Build dan cek budget:
+
+```sh
+cd examples/web-reactive/todo
+../../../bin/rupa go build --audit-js
+node ../../../tests/wasm/host/check_budget.mjs examples/web-reactive/todo
+```
+
 ## Builtin host (target WASM)
 
-Backend Track B memetakan builtin berikut ke import `rupa_host.*`. Bila
-program memakai salah satu builtin host, module mengimpor 30 fungsi
-`rupa_host` (17 DOM + 11 platform + 2 network) di samping 2 import WASI
-(total 32); program WASI murni tetap hanya 2 import sehingga bisa
-dijalankan wasmtime tanpa stub. Import DOM/platform belum didukung
-`--target wasm32-c`.
+Backend Track B memetakan builtin berikut ke import `rupa_host.*`. Module
+hanya mengimpor helper `rupa_host` yang benar-benar dipanggil (maksimum 31:
+18 DOM + 11 platform + 2 network) di samping 2 import WASI; counter contoh
+memakai 7 helper (total 9 import), todo contoh 10 helper (total 12 import). Program WASI murni tetap hanya 2 import
+sehingga bisa dijalankan wasmtime tanpa stub. Import DOM/platform belum
+didukung `--target wasm32-c`.
 
 ### DOM
 
@@ -104,6 +143,7 @@ dijalankan wasmtime tanpa stub. Import DOM/platform belum didukung
 | `domSetText(node, nilai)` | set `textContent` (nilai apa pun jadi teks) |
 | `domSetAttr(node, nama, nilai)` | set atribut; `null` menghapus atribut |
 | `domSetProp(node, nama, nilai)` | set properti DOM (`checked`, `disabled`, `value`, ...) |
+| `domValue(node)` | baca `.value` field form (`input`/`select`/`textarea`) sebagai string; `null` bila tidak ada |
 | `domAppend(parent, child)` | append child |
 | `domInsertBefore(parent, child, ref)` | sisipkan sebelum `ref` (`ref` null = append) |
 | `domRemove(node)` | lepas node dari parent |
@@ -191,8 +231,11 @@ String hasil `storageGet`/`navCurrent` dibatasi buffer WASM 4096 byte
 ditautkan otomatis. Semua asset tersedia di `dist/assets/...`.
 - Bridge memakai `fetch().arrayBuffer()` + `WebAssembly.instantiate`,
   belum `WebAssembly.instantiateStreaming`; ukuran contoh
-  `experiment/webwasm`: `app.wasm` 14657 B / ~5.4 KB gzip,
-  `rupa-host.js` 15142 B / ~4.2 KB gzip (< 8 KB gzip).
+  `experiment/webwasm`: `app.wasm` 13901 B / ~5.2 KB gzip,
+  `rupa-host.js` 17397 B / ~4.9 KB gzip (< 8 KB gzip);
+  `capabilities=9` (2 WASI + 7 helper yang dipakai). Contoh todo:
+  `app.wasm` 29099 B / ~9.1 KB gzip, bridge 17607 B / ~4.9 KB gzip,
+  `capabilities=12` (2 WASI + 10 helper), `source_js=0`.
 - `wasm: true` khusus client Track B; proyek server `serve.rp` tetap
   memakai jalur SSR biasa.
 - Uji otomatis host/bridge ada di `tests/wasm/host/` (`run_host.mjs`,

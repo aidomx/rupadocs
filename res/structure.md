@@ -58,10 +58,7 @@ rupa/
 ├── rupamod/                     # modul yang ditulis dengan Rupa
 │   ├── fs/, sys/, math/, database/, markdown/, view/
 │   ├── README.md, LICENSE
-│   └── (dikemas ke modules/rupa_modules.tar saat build)
-│
-├── modules/
-│   └── rupa_modules.tar         # arsip modul Rupa, di-embed ke bade
+│   └── (dikemas ke ~/.rupa/rupa_modules.tar saat build)
 │
 ├── rupadocs/                    # situs dokumentasi (submodule)
 │   ├── spec                     # root, view.engine, build, hot.list (legacy: .spec)
@@ -144,7 +141,7 @@ rupa/
 | `bade/src/`      | Modul native C yang diekspos sebagai `import … from rupa`     |
 | `bade/manager/`  | Embedding arsip modul + manajer package                       |
 | `rupamod/`       | Modul level tinggi yang ditulis dengan Rupa                   |
-| `modules/`       | `rupa_modules.tar` — arsip modul yang di-embed saat build     |
+| `~/.rupa/`       | `rupa_modules.tar` — arsip modul tunggal, di-embed saat build |
 | `rupadocs/`      | Dokumentasi (submodule), dibangun dengan `rupa go build`      |
 | `tests/`         | Suite tes per tahap pipeline (`rupa test <kategori>`)         |
 | `examples/`      | Proyek contoh: calculator, classweb, search, web               |
@@ -159,7 +156,7 @@ lalu `bade` meng-embed arsip itu (`bade.embedded.modules`), dan `core`
 di-link dengan `bade` lewat library.
 
 ```sh
-satria            # build penuh: bin/rupa, bin/bade, lib/, modules/
+satria            # build penuh: bin/rupa, bin/bade, lib/, ~/.rupa/rupa_modules.tar
 satria -w -j4     # incremental (dipakai saat development)
 
 ./bin/rupa test           # suite syntax

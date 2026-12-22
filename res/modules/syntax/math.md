@@ -49,4 +49,4 @@ print(math.pow(2, 3))
 ```
 
 Source pengembangan berada di `tests/modules/math/`. Saat build, source tersebut
-dikemas menjadi `modules/rupa_modules.tar.gz` dan archive-nya ditanam ke binary.
+dikemas menjadi `~/.rupa/rupa_modules.tar` dan archive-nya ditanam ke binary.

@@ -2,7 +2,7 @@
 
 Modul `markdown` mengubah teks markdown menjadi HTML. Renderer-nya
 native C di `bade/src/markdown.c` dan terdaftar sebagai modul bawaan
-`rupa.markdown`; tidak ada paket Rupa terpisah di `modules/rupa_modules.tar`.
+`rupa.markdown`; tidak ada paket Rupa terpisah di `~/.rupa/rupa_modules.tar`.
 
 ```rupa
 import markdown from rupa

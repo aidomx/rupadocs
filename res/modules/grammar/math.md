@@ -27,4 +27,4 @@ math.factorial(value)
 ```
 
 Archive system dibuat dari source Rupa di `tests/modules/math/` dan dikemas
-sebagai `modules/rupa_modules.tar.gz` sebelum binary dibangun.
+sebagai `~/.rupa/rupa_modules.tar` sebelum binary dibangun.

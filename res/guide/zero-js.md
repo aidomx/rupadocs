@@ -37,9 +37,11 @@ tidak ikut dikirim ke aplikasi.
 
 ## Audit
 
-Flag `rupa go build --audit-js` belum diimplementasi; saat ini
-`rupa go build` mencetak ringkasan audit statis dan menulis field
-`source_js`/`generated_js` ke `manifest.json`:
+`rupa go build --audit-js` memindai source aplikasi secara rekursif dan
+gagal (exit 1) bila ada `.js`/`.mjs`/`.cjs`. `manifest.json` mencatat
+`source_js`/`generated_js`, `assets`, dan `capabilities` (import WASM yang
+lolos allowlist); `index.html` memuat meta CSP tanpa `'unsafe-eval'` dan
+tanpa inline script:
 
 ```text
 audit: source js files : 0
@@ -47,12 +49,16 @@ audit: generated bridge: rupa-host.js
 audit: status : PASS (0% JavaScript aplikasi)
 ```
 
-Aturan audit yang dituju (pemindaian rekursif belum ada):
+Aturan yang ditegakkan:
 
-- Gagal bila ada `.js`/`.mjs`/`.cjs` di source aplikasi.
-- Gagal bila bridge melebihi budget.
-- Gagal bila output berisi lebih dari satu file JS generated.
-- Bridge tidak boleh memuat logika aplikasi (hanya binding host).
+- Gagal bila ada `.js`/`.mjs`/`.cjs` di source aplikasi (flag `--audit-js`).
+- Budget bridge < 8 KB gzip dan `app.wasm` < 150 KB gzip ditegakkan
+  `tests/wasm/host/check_budget.mjs`.
+- Output hanya satu file JS generated (`rupa-host.js`).
+- Template bridge ditolak bila memuat `eval(`/`Function(`; bridge tidak
+  boleh memuat logika aplikasi (hanya binding host + sanitasi batas DOM).
+- Import WASM di luar `wasi_snapshot_preview1.{fd_write,proc_exit}` dan
+  `rupa_host.*` menggagalkan build.
 
 ## Status
 
@@ -64,6 +70,8 @@ Aturan audit yang dituju (pemindaian rekursif belum ada):
   `rupa_dispatch`, boot, dan polling reload. Contoh counter
   `experiment/webwasm` sudah ter-build/ter-serve dan diuji lewat Node +
   fake DOM (`tests/wasm/host/`); browser nyata belum diuji di mesin ini.
-  Bridge contoh 11438 B mentah / 3201 B gzip (< 8 KB gzip).
-- Audit rekursif/`--audit-js`, `fetch`/async, reactive WASM, dan template
-  `.rpx` belum ada. Lihat `todos/5_12_2026.md`.
+  Bridge contoh 17397 B mentah / 4854 B gzip (< 8 KB gzip); CSP meta,
+  audit capability import, dan sanitasi batas DOM (tag/attr/prop/URL)
+  sudah aktif dan diuji `tests/wasm/host/run_security.mjs`.
+- `fetch`/async, reactive WASM, dan template `.rpx` belum ada. Lihat
+  `todos/5_12_2026.md`.
