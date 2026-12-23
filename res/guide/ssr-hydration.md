@@ -46,13 +46,32 @@ dom.bindText(node, count)
 dom.hydrate()
 ```
 
+## Hydrate WASM
+
+Untuk proyek `wasm: true` dengan `serve.rp` dan `app/client.rp`, halaman
+`.rpx` dirender server dengan `rupa.view`, sedangkan `app/client.rp`
+dikompilasi WASM untuk hydrate DOM yang sudah ada:
+
+```rupa
+import dom from rupa.dom
+
+dom.hydrate()
+dom.on("@add", "click", () => addNew())
+dom.text("@open", 0)
+```
+
+Marker `id="@nama"` dicari dengan selector `@nama` (bridge mengubahnya
+menjadi `[id="@nama"]`). Contoh lengkap ada di `examples/web-reactive/todo`.
+
 ## Batas saat ini
 
 - `data-rid` berasal dari scanner HTML Rupa (menghormati kutip), bukan
   parser penuh.
 - Belum ada perbandingan `data-rid` server vs client atau deteksi mismatch.
-- `hydrate(template, scope)` client berbasis template `.rpx`/WASM belum
-  tersedia.
+- Hydrate WASM memakai marker `id="@nama"` dan membangun ulang daftar
+  dinamis dari state; belum membandingkan `data-rid`.
+- Modul stdlib `rupa.*` di WASM baru didukung untuk `rupa.dom` (adapter
+  `rupamod/dom/wasm.rp`).
 - Router client file-based, link interception, dan head manager dinamis
   belum ada. Routing server (`app/*.rp` dan `http.createServer`) serta head
   dari layout server sudah tersedia; lihat [Router](router.md) dan

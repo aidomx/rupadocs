@@ -113,10 +113,10 @@ satu tombol. Semua logika dan event ditulis di Rupa. Contoh asset ada di
 `experiment/webwasm/assets/style.css` dan `logo.svg`; hasil build menaruhnya
 di `dist/assets/` dan mencatat hash-nya di manifest.
 
-Contoh TodoMVC client-only 100% Rupa ada di `examples/web-reactive/todo`
-(`.spec` port 8081). Aplikasi menambah, menandai selesai, memfilter
-semua/aktif/selesai, menghapus, dan membersihkan item selesai; nilai input
-dibaca lewat `domValue()`. Build dan cek budget:
+Contoh TodoMVC SSR + hydrate WASM ada di `examples/web-reactive/todo`
+(`.spec` port 8081). Halaman dirender server lewat `rupa.view` + `.rpx`;
+`app/client.rp` menghidrasi DOM yang sudah ada lewat `import dom from rupa.dom`
+(tambah, toggle, filter, hapus, bersihkan selesai). Build dan cek:
 
 ```sh
 cd examples/web-reactive/todo
@@ -209,12 +209,13 @@ String hasil `storageGet`/`navCurrent` dibatasi buffer WASM 4096 byte
   object dasar, kontrol alur, fungsi, closure, `print`/format string,
   stream `print(stdout, ...)`, class/struct dasar, import modul lokal,
   dan variabel string bertipe (`IR_STRSLOT_GET`/`SET`). Enum
-  `color`/non-literal, `sizeof`, `new T(n)`, dan modul stdlib `rupa.*`
-  gagal dengan pesan error jelas.
+  `color`/non-literal, `sizeof`, `new T(n)` gagal dengan pesan error jelas.
+  Modul stdlib `rupa.*` di WASM didukung lewat adapter `wasm.rp`
+  (saat ini `rupa.dom` -> `rupamod/dom/wasm.rp`).
 - `netFetch` callback GET + `netAbort(id)` sudah ada; opsi method/header/
-  body dan promise/`await` di WASM belum. Reactive WASM, template `.rpx`,
-  hydration `hydrate(template, scope)`, GC mark-sweep, dan event payload
-  penuh belum ada. `rupa test wasm` sudah ada (19/19 hijau).
+  body dan promise/`await` di WASM belum. Reactive WASM, GC mark-sweep,
+  dan event payload penuh belum ada; hydrate DOM hasil SSR sudah tersedia
+  lewat `app/client.rp` + `rupa.dom`. `rupa test wasm` sudah ada (19/19 hijau).
 - `domBatchBegin`/`domBatchEnd` mengantre mutasi DOM di bridge (belum
   memakai scheduler reactive/`requestAnimationFrame`). Delegasi event
   memakai satu listener root per jenis event; handler WASM dibatasi tabel
@@ -236,8 +237,9 @@ ditautkan otomatis. Semua asset tersedia di `dist/assets/...`.
   `capabilities=9` (2 WASI + 7 helper yang dipakai). Contoh todo:
   `app.wasm` 29099 B / ~9.1 KB gzip, bridge 17607 B / ~4.9 KB gzip,
   `capabilities=12` (2 WASI + 10 helper), `source_js=0`.
-- `wasm: true` khusus client Track B; proyek server `serve.rp` tetap
-  memakai jalur SSR biasa.
+- `wasm: true` dengan `serve.rp` + `app/client.rp` memakai mode SSR +
+  hydrate (server merender `.rpx`, WASM hydrate DOM). Tanpa `app/client.rp`
+  mode tetap shell WASM client-only.
 - Uji otomatis host/bridge ada di `tests/wasm/host/` (`run_host.mjs`,
   `run_bridge.mjs`, `bench_boundary.mjs`, `bench_update.mjs`,
   `check_budget.mjs`) memakai mock Node + DOM palsu. Counter dan reload

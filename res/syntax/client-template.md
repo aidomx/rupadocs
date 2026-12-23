@@ -1,10 +1,10 @@
 # Client Template
 
-Template `.rpx` Rupa saat ini dirender di server oleh `rupa.view`
-(`render`, `renderAll`, `renderDocument`, `renderHydratable`). Compiler
-template client `.rpx` → descriptor/DOM belum ada, jadi halaman ini
-mencatat sintaks server yang dipakai ulang dan API binding client yang
-sudah tersedia.
+Template `.rpx` Rupa dirender di server oleh `rupa.view` (`render`,
+`renderAll`, `renderDocument`, `renderHydratable`). Untuk client WASM,
+template tidak dikompilasi ulang: server merender DOM, lalu WASM hanya
+menghidrasi DOM yang sudah ada lewat `rupa.dom` (lihat bagian bawah). API
+binding client berbasis signal tersedia di `rupa.dom`.
 
 ## Template server
 
@@ -37,10 +37,42 @@ native. `dom.bindValue`/`dom.bindChecked` juga melepas listener host lewat
 `dom.on`/marker `@onclick:target` menghubungkan event ke handler Rupa.
 Referensi lengkap ada di [Modules — dom](../modules/syntax/dom.md).
 
+## SSR + hydrate WASM
+
+Untuk proyek `wasm: true` yang memiliki `serve.rp` dan `app/client.rp`:
+
+1. `app/main.rp` merender halaman dari `.rpx` dengan `renderDocument`
+   (template punya marker `id="@nama"`, mis. `id="@add"`, `id="@todos"`).
+2. `serve.rp` menyajikan halaman di `/` dan aset WASM di `/__rupa`
+   (`dist/`), CSS di `/assets`.
+3. `app/client.rp` dikompilasi ke `dist/app.wasm`. Client memakai
+   `import dom from rupa.dom` untuk mencari elemen marker, memasang event,
+   dan memperbarui DOM.
+
+```rupa
+import dom from rupa.dom
+
+dom.hydrate()
+dom.on("@add", "click", () => addNew())
+dom.text("@open", 0)
+```
+
+Adapter WASM `rupamod/dom/wasm.rp` memetakan subset API ke builtin host
+`dom*`: `query`, `text`, `attr`, `prop`, `on`, `off`, `value`, `create`,
+`createText`, `append`, `appendNode`, `remove`, `clear`, `focus`,
+`textNode`/`attrNode`/`propNode`/`onNode`, dan `hydrate`. Selector `@nama`
+diterjemahkan bridge menjadi `[id="@nama"]`. Bridge memuat manifest dan
+`app.wasm` relatif terhadap lokasi dirinya (`import.meta.url`).
+
+`rupa go dev` menjalankan server SSR + watcher wasm/reload. `rupa go build`
+menulis halaman SSR ke `dist/index.html`, menyalin wasm/manifest ke
+`dist/__rupa/`, dan tetap menyertakan aset di `dist/assets/`.
+
 ## Belum tersedia
 
-- Compiler `.rpx` client ke descriptor atau kode DOM untuk WASM.
-- Sintaks client `on:`, `bind:value`, `bind:checked`, `key`, dan
-  `class:`.
+- Modul stdlib `rupa.*` lain di WASM di luar `rupa.dom` (belum ada adapter
+  `wasm.rp`).
+- Sintaks client `bind:value`, `bind:checked`, `key`, dan `class:` di
+  template server.
 - Integrasi `keyedDiff` ke operasi host `domMove`/`domInsertBefore`.
-- `hydrate(template, scope)` di runtime WebAssembly.
+- Perbandingan `data-rid` server vs client atau update granular per node.
