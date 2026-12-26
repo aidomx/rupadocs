@@ -482,9 +482,7 @@ schemaFor(title, key, html) {
 }
 
 /* --- CSS inline ---------------------------------------------------------
- * Satu request CSS (~3 KB) memblokir render dan menambah satu rantai
- * dependensi; audit Lighthouse memperkirakan ~140 ms pada koneksi lambat.
- * Seluruh stylesheet di-inline agar FCP tidak menunggu round-trip kedua.
+ * Stylesheet di-inline agar FCP tidak menunggu request aset CSS terpisah.
  * Dibaca per request supaya perubahan CSS langsung terlihat di dev.
  */
 stylesheet() {
@@ -524,6 +522,14 @@ pageSlots(title, body, key) {
     seoLinks = "<link rel=\"canonical\" href=\"" + url + "\">\n" +
       "  <meta property=\"og:url\" content=\"" + url + "\">"
   }
+  contentClass = ""
+  docClass = ""
+  pageClass = ""
+  if key == "index" {
+    contentClass = "LandingContent"
+    docClass = "LandingDoc"
+    pageClass = "LandingPage"
+  }
   return {
     title: title,
     body: body,
@@ -531,6 +537,9 @@ pageSlots(title, body, key) {
     seoLinks: seoLinks,
     robots: key == "" ? "noindex" : "index,follow",
     navItems: navItems(key),
+    contentClass: contentClass,
+    docClass: docClass,
+    pageClass: pageClass,
     prevTitle: prevTitle,
     prevHref: prevHref,
     nextTitle: nextTitle,
@@ -578,13 +587,15 @@ pub page(path) {
   }
 
   title = doc.title
+  body = doc.body
   if key == "index" {
     title = "Dokumentasi"
+    body = renderAll(r.id.landing, {})
   }
   return {
     status: 200,
     location: "",
-    body: renderDocument(r.id.document, pageSlots(title, doc.body, key))
+    body: renderDocument(r.id.document, pageSlots(title, body, key))
   }
 }
 

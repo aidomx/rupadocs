@@ -58,6 +58,17 @@ Entri tanpa `as` tetap memakai nama aslinya, dan semuanya tetap satu
 statement import. Alias hanya nama lokal — surface publik module tidak
 berubah.
 
+Selective import dapat digabung dengan wildcard tanpa alias untuk
+mengimpor member tertentu sekaligus mem-flatten semua member publik:
+
+```rupa
+import render, * from rupa.view
+```
+
+`render` tetap tersedia lewat selective entry, sedangkan semua export
+publik juga tersedia sebagai binding lokal. Bentuk ini dapat berulang nama
+yang sama melalui wildcard dan selective entry.
+
 > Prinsip desain: import dan export memakai bentuk yang **setara** —
 > `*` (semua) dan selective (sebagian). Member chain (`x.y`), wildcard
 > member (`x.*`), source alias (`from X as m`), dan bare import

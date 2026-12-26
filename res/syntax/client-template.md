@@ -1,10 +1,11 @@
 # Client Template
 
 Template `.rpx` Rupa dirender di server oleh `rupa.view` (`render`,
-`renderAll`, `renderDocument`, `renderHydratable`). Untuk client WASM,
-template tidak dikompilasi ulang: server merender DOM, lalu WASM hanya
-menghidrasi DOM yang sudah ada lewat `rupa.dom` (lihat bagian bawah). API
-binding client berbasis signal tersedia di `rupa.dom`.
+`renderAll`, `renderDocument`, `renderHydratable`). Pada alur SSR + hydrate,
+server merender DOM dan client WASM menghidrasinya lewat `rupa.dom` (lihat
+bagian bawah). Project web WASM juga dapat menempatkan template client di
+`res/view/`; compiler menghasilkan fungsi renderer yang harus dipanggil
+eksplisit oleh source client.
 
 ## Template server
 
@@ -68,11 +69,26 @@ diterjemahkan bridge menjadi `[id="@nama"]`. Bridge memuat manifest dan
 menulis halaman SSR ke `dist/index.html`, menyalin wasm/manifest ke
 `dist/__rupa/`, dan tetap menyertakan aset di `dist/assets/`.
 
+## Renderer `.rpx` di WASM
+
+Saat build web WASM, `codegen/src/wasm/wasm_rpx.c` memindai
+`res/view/**/*.rpx` dan menambahkan fungsi seperti `rpx_page(root, scope)`
+untuk `res/view/page.rpx`. Fungsi ini membangun node melalui builtin DOM;
+client harus menyediakan `root` dan scope, lalu memanggil renderer sendiri.
+Subset saat ini mencakup markup, `{{path}}` di teks/atribut, `if`, `repeat`
+dengan `@index`/`@first`/`@last`, `on:<event>` tanpa payload event, dan
+`<include src="...">` relatif ke `res/view/`. `{{{raw}}}`, `<script>`,
+`bind:`, `class:`, `key`, repeat bersarang, dan ekspresi selain property path
+belum didukung. Renderer membuat node baru setiap kali dipanggil; descriptor,
+keyed update, dan binding reaktif belum tersedia.
+
 ## Belum tersedia
 
 - Modul stdlib `rupa.*` lain di WASM di luar `rupa.dom` (belum ada adapter
   `wasm.rp`).
 - Sintaks client `bind:value`, `bind:checked`, `key`, dan `class:` di
   template server.
-- Integrasi `keyedDiff` ke operasi host `domMove`/`domInsertBefore`.
+- Integrasi `keyedApply` ke renderer contoh TodoMVC (sekarang masih
+  membangun ulang list). `dom.keyedApply` sendiri sudah memakai
+  `remove`/`insertBefore`/`move` di adapter server, browser, dan WASM.
 - Perbandingan `data-rid` server vs client atau update granular per node.

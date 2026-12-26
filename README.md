@@ -2,8 +2,10 @@
 
 Dokumentasi ini adalah pintu masuk utama untuk memahami dan berkontribusi pada Rupa.
 
-Dokumentasi ditulis sebagai markdown di `res/` dan dirender oleh Rupa
-sendiri (`view.engine: markdown`). Situs yang dipublikasikan ada di
+Dokumen referensi ditulis sebagai markdown di `res/` dan dirender oleh
+Rupa sendiri (`view.engine: markdown`). Landing page memakai template
+`res/components/landing.rpx`; navbar dan layout dokumen tetap memakai
+`res/components/layout.rpx`. Situs yang dipublikasikan ada di
 **[aidomx.github.io/rupadocs](https://aidomx.github.io/rupadocs/)**.
 
 ## Menjalankan dokumentasi
@@ -87,9 +89,9 @@ rupadocs/
 ├── serve.rp             # dev server + route (`rupa go dev`)
 ├── app/main.rp          # data + alur halaman (tanpa markup)
 ├── res/
-│   ├── index.md         # beranda (markdown)
+│   ├── index.md         # metadata/judul beranda dan entri navigasi
 │   ├── meta.rpx         # meta global → <meta>
-│   ├── components/      # layout.rpx, not-found.rpx
+│   ├── components/      # landing.rpx, layout.rpx, not-found.rpx
 │   ├── syntax/
 │   ├── grammar/
 │   ├── modules/
@@ -99,8 +101,10 @@ rupadocs/
 ```
 
 Halaman markdown dipindai dari `res/` dan diekspos lewat
-`resources.pages` / `resources.page()`; markup layout tetap di
-`res/components/`, sedangkan `app/` hanya berisi data dan alur request.
+`resources.pages` / `resources.page()`. `app/main.rp` memakai metadata
+`index.md` untuk route beranda lalu merender landing page dari
+`res/components/landing.rpx`; halaman dokumentasi lain tetap memakai body
+markdown di layout bersama.
 
 ## Schema.org dan aksesibilitas
 

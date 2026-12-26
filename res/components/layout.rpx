@@ -1,5 +1,5 @@
 <!-- Doctype ditambahkan renderDocument() di app/main.rp. -->
-<html lang="id" id="@document" class="Page">
+<html lang="id" id="@document" class="Page {{pageClass}}">
   {{{meta}}} 
   <title>{{title}} — Rupa</title>
   <meta name="description" content="{{description}}">
@@ -39,8 +39,8 @@
       </div>
     </nav>
 
-    <main id="@content" class="Content" tabindex="-1">
-      <article class="Doc" aria-label="{{title}}">{{{body}}}</article>
+    <main id="@content" class="Content {{contentClass}}" tabindex="-1">
+      <article class="Doc {{docClass}}" aria-label="{{title}}">{{{body}}}</article>
       <nav class="Pager" aria-label="Navigasi antarhalaman">
         <a class="Prev" id="@prevLink" if="prevTitle" href="{{prevHref}}" aria-label="Sebelumnya: {{prevTitle}}"><span>Sebelumnya</span>{{prevTitle}}</a>
         <a class="Next" id="@nextLink" if="nextTitle" href="{{nextHref}}" aria-label="Berikutnya: {{nextTitle}}"><span>Berikutnya</span>{{nextTitle}}</a>

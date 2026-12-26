@@ -174,6 +174,44 @@ Implementasi POSIX memakai executable `curl` di `PATH` (tanpa shell) dan
 file sementara di `TMPDIR`/`/tmp`. Target WASM belum mendukung global
 `fetch`; di sana baru tersedia `netFetch(url, fn)` callback GET sederhana.
 
+## builtinhelp(NO_PRETTY?)
+
+Mencetak daftar fungsi builtin global dalam JSON dengan urutan nama
+alfabetis, lalu mengembalikan `null`. Setiap item memuat nama fungsi dan
+`params` (arity metadata saat registrasi; fungsi variadic dapat bernilai 0).
+Argumen truthy memilih output satu baris. Bentuk khusus bahasa seperti
+`print`, `sizeof`, `new`, dan `del` bukan fungsi builtin dan tidak dicantumkan.
+
+```rupa
+builtinhelp()
+builtinhelp(NO_PRETTY)
+```
+
+## mktemp(options?)
+
+Pada platform POSIX, membuat file sementara dengan nama unik, lalu
+mengembalikan path-nya. Tanpa opsi, file dibuat di `TMPDIR` (atau `/tmp`)
+dengan izin privat `0600`. Opsi:
+
+- `dir: true` membuat direktori privat (`0700`) alih-alih file.
+- `base: path` memakai `path` sebagai prefix; nama acak ditambahkan setelah
+  tanda `-` (atau langsung setelah `/` bila prefix berakhir dengan `/`).
+  Parent path harus sudah ada.
+- `repeat: n` membuat 1–1000 file/direktori; jika `n > 1`, hasilnya array
+  path. Dengan `n` default atau `1`, hasilnya satu path string.
+
+Pembuatan memakai operasi sistem atomik (`mkstemp`/`mkdtemp`). Jika salah
+satu pembuatan dalam `repeat` gagal, item yang sempat dibuat dibersihkan dan
+fungsi melempar error. Pada platform non-POSIX fungsi melempar
+`UnsupportedError`.
+
+```rupa
+file = mktemp()
+directory = mktemp({dir: true})
+files = mktemp({repeat: 6})
+named = mktemp({base: "/tmp/experiment"})
+```
+
 ## modhelp(module?, NO_PRETTY?)
 
 Introspeksi modul stdlib bawaan dan cetak hasilnya sebagai JSON. Tanpa
