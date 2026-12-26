@@ -278,6 +278,41 @@ http.stop(server)
 print("Server stopped")
 ```
 
+## `fetch(url, config?)` — global (tanpa import)
+
+Klien HTTP global ala `fetch` JavaScript. Berbeda dari `http.get`/`http.post`
+yang mengembalikan string body, `fetch` mengembalikan async handle sehingga
+dipakai dengan `await` dan menghasilkan objek Response (atau string error).
+
+```rupa
+res = await fetch("https://api.example.com/data", {
+  headers: {"Accept": "application/json"},
+  timeout: 5000
+})
+if res.ok {
+  data = res.json()
+  print(data)
+} else {
+  print("HTTP", res.status, res.statusText)
+}
+```
+
+Config opsional: `method`, `headers`, `body`, `redirect`
+(`"follow"`/`"manual"`/`"error"`), `timeout` (ms, `0` tanpa batas),
+`maxRedirects`, dan `insecure`. Bila `body` diisi tanpa `method`, method
+menjadi `POST`; body teks tanpa `Content-Type` memakai
+`text/plain;charset=UTF-8`.
+
+Response memiliki field `status`, `statusText`, `ok`, `url`, `redirected`,
+`headers`, dan `body`, serta method `text()`, `json()`,
+`headers.get(name)`, dan `headers.has(name)`. Lookup header tidak peka
+huruf besar/kecil. Status non-2xx tetap Response dengan `ok = false`; error
+jaringan/validasi/timeout menjadi string setelah `await`. Detail lengkap
+ada di [builtins](../../syntax/builtins.md#fetchurl-config).
+
+Global `fetch` membutuhkan executable `curl` di `PATH` dan belum tersedia
+di target WASM (gunakan `netFetch` di host WASM).
+
 ## `http.request(method, url, data?)`
 
 Melakukan HTTP request. Method: `"GET"`, `"POST"`, `"PUT"`, `"DELETE"`.
@@ -347,6 +382,6 @@ print(response)
 ## Catatan
 
 - Server berjalan di background thread
-- Client menggunakan `curl` atau `wget` (harus terinstall)
-- Response berupa string (body response)
+- Client `http.*` menggunakan `curl` atau `wget`; global `fetch` membutuhkan `curl` (harus terinstall)
+- Response `http.*` berupa string (body response); `fetch` mengembalikan objek Response lewat `await`
 - Timeout default: 30 detik

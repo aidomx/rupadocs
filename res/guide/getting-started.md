@@ -68,7 +68,7 @@ cd rupa
 Build menggunakan satria. Konfigurasi workspace dibaca dari `WsBuildfile` di root project (proyek `bade`, `core`, `rupamod`):
 
 ```bash
-satria
+satria -w -j4
 ```
 
 satria memilih compiler yang tersedia (`gcc`/`clang`), mengompilasi source `core/`, `bade/`, dan mengemas `rupamod/`, menyiapkan `compile_commands.json`, dan menulis binary ke:

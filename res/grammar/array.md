@@ -135,3 +135,27 @@ x: number[] = [1, "a"]
 ```
 
 `"a"` tidak sesuai dengan `number`, sehingga assignment ditolak oleh type checking.
+
+
+## Range array
+
+Source:
+
+```rupa
+[0..3]
+```
+
+AST (gula sintaks untuk call `range(0, 3)`):
+
+```rupa
+Program:
+  Call:
+    Callee: Identifier: range
+    Args:
+      Number: 0
+      Number: 3
+```
+
+`[a..b]` dan `range(a, b)` sama-sama menghasilkan array integer inklusif
+`a..b`; karena AST-nya berupa call biasa, postfix method seperti
+`[0..11].sum()` berjalan lewat jalur method array yang sama.

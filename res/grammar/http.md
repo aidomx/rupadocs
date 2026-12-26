@@ -54,6 +54,42 @@ Call:
 
 ## HTTP Client
 
+### `fetch(url, config?)` — builtin global
+
+`fetch` tersedia tanpa import dan dipakai dengan `await`:
+
+```rupa
+response = await fetch("https://api.example.com/data")
+```
+
+AST:
+
+```rupa
+Await:
+  Call:
+    Callee:
+      Identifier: fetch
+    Arg 1:
+      String: "https://api.example.com/data"
+```
+
+Config opsional berupa object literal dengan key `method`, `headers`,
+`body`, `redirect` (`"follow"`/`"manual"`/`"error"`), `timeout` (ms, `0`
+tanpa batas), `maxRedirects`, dan `insecure`:
+
+```rupa
+response = await fetch("https://api.example.com/data", {
+  method: "POST",
+  headers: {"Content-Type": "application/x-www-form-urlencoded"},
+  body: "name=Rupa"
+})
+```
+
+Hasil `await` berupa objek Response (`status`, `statusText`, `ok`, `url`,
+`redirected`, `headers`, `body`) dengan method `text()`, `json()`,
+`headers.get(name)`, dan `headers.has(name)`, atau string pesan error bila
+request gagal.
+
 ### `http.request(method, url, data?)`
 
 ```rupa

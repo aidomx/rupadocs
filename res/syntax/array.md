@@ -9,6 +9,26 @@
 [1, [2, 3], 4]
 ```
 
+## Range array
+
+Bentuk `[start..end]` membuat array bilangan bulat dari `start` sampai
+`end` secara **inklusif**. Bentuk ini identik dengan `range(start, end)`
+(builtin global), jadi keduanya menghasilkan array dan method yang sama:
+
+```rupa
+print([0..3])              // [0, 1, 2, 3]
+print(range(0, 3))         // [0, 1, 2, 3]
+print([0..11].sum())       // 66
+print(range(0, 11).sum())  // 66
+print([0..5].length)       // 6
+```
+
+`start` dan `end` adalah ekspresi bilangan bulat; bila `start > end`
+hasilnya array kosong (`[]`). `range` menerima tepat dua argumen bilangan
+bulat; argumen lain menghasilkan error `TypeError`. Range array bisa
+langsung dipakai method array seperti `.map()`, `.filter()`, atau `.sum()`,
+dan diiterasi dengan `for x in [0..4]`.
+
 ## Typed array
 
 Array dapat diberi type annotation dengan menambahkan `[]` setelah type element:

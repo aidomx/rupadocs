@@ -69,6 +69,25 @@ print(toString(true))   // "true"
 print(toString(null))   // "null"
 ```
 
+## range(start, end)
+
+Mengembalikan array bilangan bulat dari `start` sampai `end` secara
+inklusif. Bentuk literal `[start..end]` adalah gula sintaks untuk
+`range(start, end)` dengan AST yang sama, sehingga keduanya berperilaku
+identik termasuk saat dirantai method array seperti `.sum()`.
+
+`start` dan `end` harus bilangan bulat; `start > end` menghasilkan array
+kosong `[]`. Argumen yang bukan dua bilangan bulat menghasilkan
+`TypeError`.
+
+```rupa
+print(range(0, 11))         // [0, 1, 2, ..., 11]
+print([0..11])              // [0, 1, 2, ..., 11]
+print(range(0, 11).sum())   // 66
+print([0..11].sum())        // 66
+print(range(5, 3))          // []
+```
+
 ## sort(arr, order?)
 
 Mengembalikan salinan array terurut tanpa mengubah array asli. `order`
@@ -94,6 +113,66 @@ nonce, atau token session. Tidak menerima argumen.
 x = random()
 print(x >= 0 && x < 1)   // true
 ```
+
+## fetch(url, config?)
+
+Klien HTTP global tanpa import dengan bentuk dekat `fetch` JavaScript.
+Mengembalikan async handle `{status, data, error}`: `await fetch(...)`
+menghasilkan objek Response saat sukses, atau string pesan error saat gagal
+(validasi, jaringan, timeout, redirect). Tanpa `await`, handle bisa diperiksa
+lewat `p.status` (`SUCCESS`/`ERROR`), `p.data`, dan `p.error`.
+
+`config` opsional berupa object:
+
+| Field | Default | Keterangan |
+|-------|---------|------------|
+| `method` | `"GET"`, atau `"POST"` bila `body` diisi | Method HTTP; huruf kecil dinormalisasi ke besar, divalidasi sebagai token HTTP. |
+| `headers` | `{}` | Object header request; nama harus token valid, nilai scalar tanpa CR/LF. |
+| `body` | — | String/scalar. Tanpa `method` eksplisit, method menjadi `POST`; tanpa `Content-Type` eksplisit, ditambahkan `text/plain;charset=UTF-8`. |
+| `redirect` | `"follow"` | `"follow"`, `"manual"`, atau `"error"`. |
+| `timeout` | `30000` (ms) | Bilangan non-negatif; `0` berarti tanpa batas waktu. |
+| `maxRedirects` | `10` | Bilangan non-negatif; batas redirect saat `follow`. |
+| `insecure` | `false` | Lewati verifikasi sertifikat TLS (gunakan hati-hati). |
+
+Objek Response memiliki field `status` (number), `statusText` (string),
+`ok` (`true` untuk status 200–299), `url` (URL final setelah redirect),
+`redirected` (boolean), `headers` (object), dan `body` (string). Method:
+
+- `res.text()` — kembalikan `body` sebagai string.
+- `res.json()` — parse `body` sebagai JSON. Body bukan JSON melempar error
+  yang bisa ditangkap `try`/`catch`.
+- `res.headers.get(name)` — nilai header atau `null`; nama tidak peka huruf
+  besar/kecil.
+- `res.headers.has(name)` — `true` bila header ada; nama tidak peka huruf
+  besar/kecil.
+
+Status non-2xx bukan error jaringan: hasilnya tetap Response dengan `ok`
+`false`. Error jaringan (koneksi gagal, timeout, redirect error, validasi
+config) menjadi string setelah `await`.
+
+```rupa
+res = await fetch("https://api.example.com/todos/1", {
+  headers: {"Accept": "application/json"},
+  timeout: 5000
+})
+if res.ok {
+  data = res.json()
+  print(data.title)
+} else {
+  print("HTTP", res.status, res.statusText)
+}
+
+post = await fetch("https://api.example.com/posts", {
+  method: "POST",
+  headers: {"Content-Type": "application/x-www-form-urlencoded"},
+  body: "title=foo&body=bar"
+})
+print(post.status, post.headers.get("Content-Type"))
+```
+
+Implementasi POSIX memakai executable `curl` di `PATH` (tanpa shell) dan
+file sementara di `TMPDIR`/`/tmp`. Target WASM belum mendukung global
+`fetch`; di sana baru tersedia `netFetch(url, fn)` callback GET sederhana.
 
 ## modhelp(module?, NO_PRETTY?)
 
