@@ -37,7 +37,7 @@ print("after")
 Output:
 
 ```
-caught: foo is not defined
+caught: 'foo' is not a function and cannot be called
 after
 ```
 

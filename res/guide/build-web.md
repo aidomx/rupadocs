@@ -213,7 +213,8 @@ String hasil `storageGet`/`navCurrent` dibatasi buffer WASM 4096 byte
   Modul stdlib `rupa.*` di WASM didukung lewat adapter `wasm.rp`
   (saat ini `rupa.dom` -> `rupamod/dom/wasm.rp`).
 - `netFetch` callback GET + `netAbort(id)` sudah ada; opsi method/header/
-  body dan promise/`await` di WASM belum. Reactive WASM, GC mark-sweep,
+  body dan await beropsi loader/timeout di WASM belum (promise/`await`
+plain sudah didukung). Reactive WASM, GC mark-sweep,
   dan event payload penuh belum ada; hydrate DOM hasil SSR sudah tersedia
   lewat `app/client.rp` + `rupa.dom`. `rupa test wasm` sudah ada (19/19 hijau).
 - `domBatchBegin`/`domBatchEnd` mengantre mutasi DOM di bridge (belum

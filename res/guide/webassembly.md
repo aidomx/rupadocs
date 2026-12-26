@@ -65,11 +65,14 @@ class/struct dasar (field, construct, method, `this`, `new`,
 `extends`/`super`/`@created`), import modul lokal relatif
 (`import x from ./file`, `pub`/`export *`/`export a, b`, alias `as`),
 serta variabel string bertipe (`IR_STRSLOT_GET`/`IR_STRSLOT_SET`).
+Juga didukung: `try`/`catch`, `sizeof(Type)`, `: promise`/`async` +
+plain `await` (handle `{status,data,error}`), destructure tanpa
+`...rest`/`const`/`pub`, dan `rupa.math` lewat adapter `wasm.rp`.
 
-Fitur di luar subset (`sizeof`, `new T(n)`, `try`, async/await, modul
-stdlib `rupa.*`, namespace/policy, enum `color`/non-literal,
-`IR_REALLOC`/`IR_FREE`) ditolak dengan pesan error yang menyebut opcode
-dan fungsi, tanpa menulis file output.
+Fitur di luar subset (`sizeof(handle)`, `new T(n)`, await beropsi
+loader/timeout, legacy `async expr`, modul stdlib `rupa.*` tanpa adapter,
+namespace/policy, enum `color`/non-literal, `IR_REALLOC`/`IR_FREE`) ditolak
+dengan pesan error yang menyebut opcode dan fungsi, tanpa menulis file output.
 
 ## Host ABI
 
@@ -152,7 +155,8 @@ cd experiment/webwasm
 `rupa test wasm` menjalankan file top-level `tests/wasm/*.rp` dengan
 wasmtime dan membandingkan stdout + exit code dengan interpreter. File
 bertanda `wasm: expect-fail` wajib gagal di kedua track tanpa output.
-Saat ini 19/19 hijau: 18 file differential + `unsupported.rp` expect-fail.
+Saat ini 25/25 hijau: 24 file differential (termasuk `async_await.rp`)
++ `unsupported.rp` expect-fail (`new T(n)`).
 
 ## Batas saat ini
 
@@ -161,7 +165,8 @@ Saat ini 19/19 hijau: 18 file differential + `unsupported.rp` expect-fail.
 - Belum ada reactive WASM, template `.rpx`, atau `hydrate(template, scope)`
   client; delegasi event root di bridge dan `rupa test wasm` sudah ada.
 - `netFetch` callback `(status, body)` + `netAbort(id)` tersedia; opsi
-  method/header/body, promise/`await`, dan payload event di handler belum.
+  method/header/body, await beropsi loader/timeout + legacy `async expr`,
+  dan payload event di handler belum.
 - Bridge generated menyaring batas DOM (tag/attr/prop/URL berbahaya ditolak,
   teks lewat `textContent`), `index.html` memuat meta CSP, dan import WASM
   diaudit terhadap allowlist capability sebelum build menulis output.

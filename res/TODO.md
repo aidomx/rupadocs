@@ -14,15 +14,16 @@
 | Module System     | Import/export, namespace, policy, alias path siap   |
 | REPL & Editor     | REPL dan editor TUI jalan                           |
 | Compiler          | IR default, codegen C + WASM siap (subset); `rupa go build` siap |
-| Testing           | 11 kategori; `wasm` 19/19, suite lain sesuai catatan |
+| Testing           | 11 kategori; `wasm` 25/25, suite lain sesuai catatan |
 | Documentation     | Ditulis markdown di `rupadocs/res`, dibangun Rupa   |
 
 Testing terakhir (9 Des 2026, suite selain wasm): syntax **68/68**, AST
 **8/8**, IR **68/68**, IR exec **68/68**, execution **41/41**, REPL
 **21/21**, semantic **6/6**, formatter **3/3**, codegen **19/19**.
-Stress: **3/3**. Tambahan 20 Des 2026: `rupa test wasm` **19/19**
-(18 differential Track B/A vs interpreter, termasuk `stream.rp` dan
-`string_slot.rp`, + `unsupported.rp` expect-fail),
+Stress: **3/3**. Status 26 Des 2026: `rupa test wasm` **25/25**
+(24 differential Track B/A vs interpreter, termasuk `async_await.rp`,
+`stream.rp`, `string_slot.rp`, `try.rp`, `sizeof.rp`, `stdlib.rp`, +
+`unsupported.rp` expect-fail untuk `new T(n)`), `rupa test codegen` **22/22**,
 `reactive.rp`/`dom.rp`/`view_render.rp` lulus. Uji mock host/bridge
 (`tests/wasm/host/`) dan pemeriksa budget `check_budget.mjs` lulus;
 CI `.github/workflows/wasm.yml` ditambahkan.
@@ -158,8 +159,10 @@ terluar), dihitung ulang tiap refresh display.
   (Track A, C standalone + clang wasm32-wasi). Alias `--backend=wasm` dan
   `--no-cc`. Subset: nilai inti, aritmetika, kontrol, fungsi, closure,
   enum konstan, class/struct, import modul lokal, host ABI DOM/platform
-  (`--target wasm32`). Fitur di luar subset (`sizeof`, `new T(n)`, try,
-  async, modul stdlib `rupa.*`, enum `color`) ditolak dengan error jelas.
+  (`--target wasm32`). Fitur di luar subset (`sizeof(handle)`, `new T(n)`,
+  await beropsi loader/timeout, legacy `async expr`, modul stdlib `rupa.*`,
+  enum `color`) ditolak dengan error jelas. `try`/`catch`, `sizeof(Type)`,
+  dan `: promise`/`async` + plain `await` sudah didukung.
 - Web client WASM: `rupa go build`/`dev` pada proyek `.spec` dengan
   `wasm: true` menghasilkan `dist/app.wasm`, `dist/rupa-host.js`,
   `dist/index.html`, `dist/manifest.json`; `--audit-js` memindai source

@@ -5,7 +5,7 @@
 ```rupa
 name: string
 age: number
-price: float
+price: decimal
 values: number[]
 ```
 
@@ -18,9 +18,39 @@ values: number[] = [1, 2, 3]
 empty: number[] = []
 ```
 
+## Daftar type yang didukung
+
+| Type | Nilai yang diterima |
+|---|---|
+| `number` | number (integer) atau decimal |
+| `decimal` | decimal (bilangan pecahan) |
+| `string` | string |
+| `boolean` | boolean (`true`/`false`) |
+| `array` | array apa pun; isi elemen tidak dicek |
+| `object` | object apa pun |
+| `null` | hanya `null` |
+| `function` | function atau native function |
+| `ptr` | pointer atau `null` |
+| `unknown` | nilai apa pun, termasuk `null`; kontrak longgar |
+| `FILE` | handle file dari `fs.open`/`fs.openMode` (lihat di bawah) |
+| Nama struct/class | object yang sesuai layout field-nya (lihat [Struct](struct.md) dan [Class](class.md)) |
+| `T[]`, `T[][]`, ... | array dengan elemen bertipe `T`; divalidasi rekursif |
+| `void` | **hanya return-type** (`foo(): void`); bukan type variable/parameter |
+| `promise` | return-type fungsi async / `: promise` |
+| `Event`, `Input` | pseudo-type untuk parameter handler event dan `construct(input: Input)`; bentuk nilainya tidak dicek ketat |
+
+Array kosong (`[]`) selalu lolos untuk type `T[]` karena tidak punya elemen.
+
+Nama type lain tidak dikenali dan menghasilkan `TypeError`. Ini termasuk
+`any`, `float`, dan `undefined`: pakai `unknown` untuk nilai bebas,
+`decimal` untuk bilangan pecahan, dan `null` untuk nilai kosong.
+
 ## Kapan digunakan?
 
 Gunakan annotation untuk mendeklarasikan variable dengan type tertentu. Type annotation bersifat opsional.
+
+Annotation juga dipakai pada parameter function dan return-type function
+(lihat [Function](function.md) dan bagian parameter di bawah).
 
 ## Apa hasilnya?
 
@@ -64,6 +94,54 @@ y: string
 ```
 
 Ini hanya mendeklarasikan type tanpa value.
+
+## Type annotation pada parameter function
+
+Parameter function dapat ditulis dengan annotation `nama: Type`:
+
+```rupa
+add(x: number, y: number) {
+    return x + y
+}
+println(add(1, 2)) // 3
+```
+
+Setiap pemanggilan memvalidasi argumen terhadap type parameter:
+
+```rupa
+add(1, "dua") // TypeError: expected 'number', got 'string'
+```
+
+Parameter bersifat opsional: argumen yang tidak diberikan diikat ke
+`null`, sehingga function tetap dapat dipanggil tanpa argumen:
+
+```rupa
+greet(name: string) {
+    println(isNull(name) ? "tanpa nama" : name)
+}
+greet()          // tanpa nama — name = null
+greet("Rupa")    // Rupa
+```
+
+Argumen yang diberikan tetap divalidasi terhadap anotasi, termasuk `null`
+esplisit:
+
+```rupa
+add(1, null) // TypeError: expected 'number', got 'null'
+```
+
+Nama type parameter yang tidak dikenali (mis. `fn(cond: any)`) menghasilkan
+`TypeError`, termasuk saat parameter tidak diberi argumen. Gunakan
+`unknown` bila parameter memang menerima nilai apa pun:
+
+```rupa
+fn(cond: unknown) {
+    println(cond ? true : false)
+}
+```
+
+Pseudo-type `Event` dan `Input` tetap longgar untuk parameter handler dan
+`construct(input: Input)`.
 
 
 ### Array type annotation
